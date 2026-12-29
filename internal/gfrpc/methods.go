@@ -37,8 +37,9 @@ func ChartRequest(tuple []any, mode int) RPCRequest {
 	return RPCRequest{ID: MethodChart, Params: []any{[]any{tuple}, mode}}
 }
 
-// NewsRequest asks for the news of one ticker, with the parameters the Google
-// Finance quote page sends for every asset type (list 5, 12 stories).
+// NewsRequest asks for the news of one ticker (list 5), with the parameters
+// the Google Finance quote page sends for every asset type. Google can send
+// more stories than the 12 asked for.
 func NewsRequest(tuple []any) RPCRequest {
 	return RPCRequest{ID: MethodNews, Params: []any{5, 12, []any{tuple}}}
 }
