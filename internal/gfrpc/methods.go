@@ -14,7 +14,7 @@ const (
 	MethodMarketMovers   = "NATg1"
 	MethodTrending       = "lvVhof"
 	MethodEarnings       = "RmdyKd"
-	MethodTopHeadline    = "QKZUzd"
+	MethodTopHeadline    = "kA4MVd"
 )
 
 func QuoteRequest(tuple []any) RPCRequest {
@@ -78,6 +78,8 @@ func EarningsRequest() RPCRequest {
 	return RPCRequest{ID: MethodEarnings, Params: []any{2, 0}}
 }
 
+// TopHeadlineRequest asks for the market news list of the Google Finance home
+// page; its first story is the top headline.
 func TopHeadlineRequest() RPCRequest {
-	return RPCRequest{ID: MethodTopHeadline, Params: []any{1}}
+	return RPCRequest{ID: MethodTopHeadline, Params: []any{2, 20}}
 }

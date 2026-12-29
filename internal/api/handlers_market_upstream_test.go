@@ -60,3 +60,23 @@ func TestMarketEarningsReturnsCalendar(t *testing.T) {
 		t.Errorf("first event %+v, want %+v", got, want)
 	}
 }
+
+// The home page loads market news with kA4MVd [2, n]. The first recorded
+// story is a MarketWatch article published by News Corp.
+func TestMarketHeadlineReturnsTopStory(t *testing.T) {
+	h := useFakeGoogle(t, map[string]answerFunc{
+		"kA4MVd": func(p []any) string {
+			if len(p) == 2 && paramsEqual(p[:1], `[2]`) {
+				return "ka4mvd-market-news.json"
+			}
+			return ""
+		},
+	})
+
+	var got *models.Headline
+	getJSON(t, h.getHeadlines, "/v1/market/headlines", &got)
+	if got == nil || !strings.HasPrefix(got.Title, "Net-zero economy? GDP could show no growth") ||
+		got.Source != "News Corp" || !strings.HasPrefix(got.URL, "https://www.marketwatch.com/story/net-zero-economy") {
+		t.Errorf("headline %+v, want the MarketWatch net-zero economy story", got)
+	}
+}

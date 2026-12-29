@@ -116,22 +116,14 @@ func decodeEarningsEvent(item any) (models.EarningsEvent, bool) {
 	return ev, true
 }
 
+// TopHeadline returns the first story of a market news payload, which shares
+// the news item layout.
 func TopHeadline(raw json.RawMessage) (*models.Headline, error) {
-	arr, err := unmarshalNested(raw)
-	if err != nil {
+	news, err := News(raw)
+	if err != nil || len(news) == 0 {
 		return nil, err
 	}
-
-	root := atSlice(arr, 0)
-	if root == nil {
-		return nil, nil
-	}
-
-	return &models.Headline{
-		Title:  atString(root, 1),
-		URL:    atString(root, 0),
-		Source: atString(root, 2),
-	}, nil
+	return &models.Headline{Title: news[0].Title, URL: news[0].URL, Source: news[0].Source}, nil
 }
 
 func Related(raw json.RawMessage) ([]models.RelatedStock, error) {
