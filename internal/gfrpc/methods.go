@@ -1,7 +1,7 @@
 package gfrpc
 
 const (
-	MethodQuote          = "xh8wxf"
+	MethodQuote          = "gCvqoe"
 	MethodCompany        = "HqGpWd"
 	MethodClassification = "uwlMvd"
 	MethodFinancials     = "Pr8h2e"
