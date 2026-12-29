@@ -2,7 +2,7 @@ package gfrpc
 
 const (
 	MethodQuote          = "gCvqoe"
-	MethodCompany        = "HqGpWd"
+	MethodCompany        = "JL8oKc"
 	MethodClassification = "uwlMvd"
 	MethodFinancials     = "Pr8h2e"
 	MethodChart          = "AiCwsd"
