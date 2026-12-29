@@ -34,36 +34,23 @@ func atSlice(arr []any, idx int) []any {
 	return nil
 }
 
+// atFloat returns the number at idx, or 0 when it is missing or not a number.
+// unmarshalNested decodes every JSON number as float64, so no other numeric
+// type can occur.
 func atFloat(arr []any, idx int) float64 {
-	v := at(arr, idx)
-	if v == nil {
-		return 0
-	}
-	switch n := v.(type) {
-	case float64:
+	if n, ok := at(arr, idx).(float64); ok {
 		return n
-	case json.Number:
-		f, _ := n.Float64()
-		return f
-	default:
-		return 0
 	}
+	return 0
 }
 
+// atInt64 returns the number at idx truncated to int64, or 0 when it is
+// missing or not a number.
 func atInt64(arr []any, idx int) int64 {
-	v := at(arr, idx)
-	if v == nil {
-		return 0
-	}
-	switch n := v.(type) {
-	case float64:
+	if n, ok := at(arr, idx).(float64); ok {
 		return int64(n)
-	case json.Number:
-		i, _ := n.Int64()
-		return i
-	default:
-		return 0
 	}
+	return 0
 }
 
 func atString(arr []any, idx int) string {
