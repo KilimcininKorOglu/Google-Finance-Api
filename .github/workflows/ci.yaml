@@ -27,6 +27,15 @@ jobs:
       - name: Vet
         run: go vet ./...
 
+      - name: Format
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "gofmt needed on:"
+            echo "$unformatted"
+            exit 1
+          fi
+
       - name: Test
         run: go test -count=1 ./...
 
