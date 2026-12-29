@@ -1,6 +1,7 @@
 package api
 
 import (
+	"encoding/json"
 	"net/http"
 
 	"github.com/kilimcininkoroglu/google-finance-api/internal/decode"
@@ -393,8 +394,19 @@ func (h *handlers) getFull(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	full := &models.FullQuote{}
+	full := decodeFullQuote(results)
+	if full.Quote == nil {
+		writeError(w, http.StatusNotFound, "no data for ticker")
+		return
+	}
 
+	writeJSON(w, http.StatusOK, full)
+}
+
+// decodeFullQuote decodes each part of a /v1/full batch. A missing or broken
+// part stays empty, so the response carries every part that did decode.
+func decodeFullQuote(results map[string]json.RawMessage) *models.FullQuote {
+	full := &models.FullQuote{}
 	if raw, ok := results[gfrpc.MethodQuote]; ok {
 		full.Quote, _ = decode.Quote(raw)
 	}
@@ -407,13 +419,7 @@ func (h *handlers) getFull(w http.ResponseWriter, r *http.Request) {
 	if raw, ok := results[gfrpc.MethodNews]; ok {
 		full.News, _ = decode.News(raw)
 	}
-
-	if full.Quote == nil {
-		writeError(w, http.StatusNotFound, "no data for ticker")
-		return
-	}
-
-	writeJSON(w, http.StatusOK, full)
+	return full
 }
 
 func filterPeriods(periods []models.FinancialPeriod, annual bool) []models.FinancialPeriod {
