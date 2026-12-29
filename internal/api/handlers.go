@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 
 	"github.com/kilimcininkoroglu/google-finance-api/internal/decode"
@@ -404,22 +405,34 @@ func (h *handlers) getFull(w http.ResponseWriter, r *http.Request) {
 }
 
 // decodeFullQuote decodes each part of a /v1/full batch. A missing or broken
-// part stays empty, so the response carries every part that did decode.
+// part stays empty, so the response carries every part that did decode; a
+// decode error is logged.
 func decodeFullQuote(results map[string]json.RawMessage) *models.FullQuote {
 	full := &models.FullQuote{}
+	var err error
 	if raw, ok := results[gfrpc.MethodQuote]; ok {
-		full.Quote, _ = decode.Quote(raw)
+		full.Quote, err = decode.Quote(raw)
+		logPartError("quote", err)
 	}
 	if raw, ok := results[gfrpc.MethodCompany]; ok {
-		full.Company, _ = decode.Company(raw)
+		full.Company, err = decode.Company(raw)
+		logPartError("company", err)
 	}
 	if raw, ok := results[gfrpc.MethodChart]; ok {
-		full.Chart, _ = decode.Chart(raw)
+		full.Chart, err = decode.Chart(raw)
+		logPartError("chart", err)
 	}
 	if raw, ok := results[gfrpc.MethodNews]; ok {
-		full.News, _ = decode.News(raw)
+		full.News, err = decode.News(raw)
+		logPartError("news", err)
 	}
 	return full
+}
+
+func logPartError(part string, err error) {
+	if err != nil {
+		log.Printf("full: decode %s error: %v", part, err)
+	}
 }
 
 func filterPeriods(periods []models.FinancialPeriod, annual bool) []models.FinancialPeriod {
