@@ -27,6 +27,9 @@ jobs:
       - name: Vet
         run: go vet ./...
 
+      - name: Test
+        run: go test -count=1 ./...
+
       - name: Cyclomatic complexity
         run: |
           go install github.com/fzipp/gocyclo/cmd/gocyclo@v0.6.0
