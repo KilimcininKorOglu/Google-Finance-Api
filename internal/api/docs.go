@@ -29,7 +29,7 @@ var groupOrder = []string{"Ticker", "Market", "Live", "System"}
 
 var groupDescriptions = map[string]string{
 	"Ticker": "Per-instrument data: quotes, company profile, charts, news and financials",
-	"Market": "Market-wide data: indices, movers, trending stocks, earnings and headlines",
+	"Market": "Market-wide data: indices, movers, trending stocks, earnings, headlines and sectors",
 	"Live":   "Real-time price feed backed by a shared upstream poller",
 	"System": "Service health",
 }
@@ -236,6 +236,16 @@ func apiEndpoints(h *handlers, version string) []apiEndpoint {
 			Response:    jsonResponse("Headline", schemaRef("Headline")),
 			Errors:      marketErrors,
 			Handler:     h.getHeadlines,
+		},
+		{
+			Path: "/v1/market/sectors", Group: "Market", Name: "Sectors",
+			Title:       "Equity sectors",
+			Desc:        "US equity sector indices such as Technology, Energy, and Health care",
+			Example:     "/v1/market/sectors",
+			OperationID: "getMarketSectors",
+			Response:    jsonResponse("Sector index list", arrayOf(schemaRef("MarketIndex"))),
+			Errors:      marketErrors,
+			Handler:     h.getMarketSectors,
 		},
 
 		{

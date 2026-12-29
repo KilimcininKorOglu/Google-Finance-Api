@@ -176,3 +176,27 @@ func (h *handlers) getHeadlines(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, headline)
 }
+
+func (h *handlers) getMarketSectors(w http.ResponseWriter, r *http.Request) {
+	results, err := h.client.FetchMarket(r.Context(), []gfrpc.RPCRequest{
+		gfrpc.SectorsRequest(),
+	})
+	if err != nil {
+		writeError(w, http.StatusBadGateway, err.Error())
+		return
+	}
+
+	raw, ok := results[gfrpc.MethodSectors]
+	if !ok {
+		writeError(w, http.StatusNotFound, "no sectors data")
+		return
+	}
+
+	sectors, err := decode.Sectors(raw)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	writeJSON(w, http.StatusOK, sectors)
+}

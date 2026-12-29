@@ -80,3 +80,28 @@ func TestMarketHeadlineReturnsTopStory(t *testing.T) {
 		t.Errorf("headline %+v, want the MarketWatch net-zero economy story", got)
 	}
 }
+
+// The Google Finance sidebar loads "Equity sectors" with vNewwe
+// [null,[null,1],null,null,1]. Each row carries the sector quote at index 19;
+// the row's own number at index 2 (1711.12 for Industrials) is not the price
+// the page shows, the quote's 1702.34 is.
+func TestMarketSectorsReturnsSectorQuotes(t *testing.T) {
+	h := useFakeGoogle(t, map[string]answerFunc{
+		"vNewwe": func(p []any) string {
+			if paramsEqual(p, `[null,[null,1],null,null,1]`) {
+				return "vnewwe-sectors.json"
+			}
+			return ""
+		},
+	})
+
+	var got []models.MarketIndex
+	getJSON(t, h.getMarketSectors, "/v1/market/sectors", &got)
+	want := []models.MarketIndex{
+		{Ticker: "SIXI:INDEXCBOE", Name: "Industrials", Price: 1702.34, Change: -10.170044, ChangePercent: -0.5938677},
+		{Ticker: "SIXE:INDEXCBOE", Name: "Energy", Price: 1327.27, Change: 14.22998, ChangePercent: 1.0837431},
+	}
+	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+		t.Errorf("sectors %+v, want %+v", got, want)
+	}
+}

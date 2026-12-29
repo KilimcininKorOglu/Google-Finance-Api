@@ -78,6 +78,13 @@ func Trending(raw json.RawMessage) ([]models.MarketMover, error) {
 	return MarketMovers(raw)
 }
 
+// Sectors decodes the vNewwe sector list. Each row holds the sector quote at
+// index 19 in the layout findQuotableItems knows; the row's own number at
+// index 2 is not the displayed price, so only the nested quote is read.
+func Sectors(raw json.RawMessage) ([]models.MarketIndex, error) {
+	return MarketIndices(raw)
+}
+
 // Earnings decodes the RmdyKd calendar. data[5] lists the events, each
 // [[ticker, exchange], [year, month, day], title, [quote...], ...], where the
 // quote holds the company name at index 2.

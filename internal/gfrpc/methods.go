@@ -15,6 +15,7 @@ const (
 	MethodTrending       = "lvVhof"
 	MethodEarnings       = "RmdyKd"
 	MethodTopHeadline    = "kA4MVd"
+	MethodSectors        = "vNewwe"
 )
 
 func QuoteRequest(tuple []any) RPCRequest {
@@ -80,4 +81,10 @@ func EarningsRequest() RPCRequest {
 // page; its first story is the top headline.
 func TopHeadlineRequest() RPCRequest {
 	return RPCRequest{ID: MethodTopHeadline, Params: []any{2, 20}}
+}
+
+// SectorsRequest asks for the equity sector indices, with the parameters the
+// Google Finance sidebar sends.
+func SectorsRequest() RPCRequest {
+	return RPCRequest{ID: MethodSectors, Params: []any{nil, []any{nil, 1}, nil, nil, 1}}
 }
