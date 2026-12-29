@@ -40,3 +40,23 @@ func TestMarketMoversReturnsGainers(t *testing.T) {
 		}
 	}
 }
+
+// The earnings calendar page loads RmdyKd [2,0]. The first recorded event is
+// RPM International (RPM:NYSE) on 2027-01-05.
+func TestMarketEarningsReturnsCalendar(t *testing.T) {
+	h := useFakeGoogle(t, map[string]answerFunc{
+		"RmdyKd": func(p []any) string {
+			if paramsEqual(p, `[2,0]`) {
+				return "rmdykd-earnings.json"
+			}
+			return ""
+		},
+	})
+
+	var got []models.EarningsEvent
+	getJSON(t, h.getEarnings, "/v1/market/earnings", &got)
+	want := models.EarningsEvent{Ticker: "RPM", Exchange: "NYSE", Name: "RPM International", Date: "2027-01-05"}
+	if len(got) == 0 || got[0] != want {
+		t.Errorf("first event %+v, want %+v", got, want)
+	}
+}

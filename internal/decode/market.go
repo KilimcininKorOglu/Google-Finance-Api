@@ -78,47 +78,42 @@ func Trending(raw json.RawMessage) ([]models.MarketMover, error) {
 	return MarketMovers(raw)
 }
 
+// Earnings decodes the RmdyKd calendar. data[5] lists the events, each
+// [[ticker, exchange], [year, month, day], title, [quote...], ...], where the
+// quote holds the company name at index 2.
 func Earnings(raw json.RawMessage) ([]models.EarningsEvent, error) {
 	arr, err := unmarshalNested(raw)
 	if err != nil {
 		return nil, err
 	}
 
-	items := atSlice(arr, 0)
-	if items == nil {
-		return nil, nil
-	}
-
 	var events []models.EarningsEvent
-	for _, item := range items {
-		a, ok := item.([]any)
-		if !ok || len(a) < 4 {
-			continue
+	for _, item := range atSlice(arr, 5) {
+		if ev, ok := decodeEarningsEvent(item); ok {
+			events = append(events, ev)
 		}
+	}
+	return events, nil
+}
 
-		ev := models.EarningsEvent{
-			Name: atString(a, 3),
-		}
-
-		tickerArr := atSlice(a, 1)
-		if len(tickerArr) >= 2 {
-			ev.Ticker = atString(tickerArr, 0)
-			ev.Exchange = atString(tickerArr, 1)
-		}
-
-		if len(a) > 4 {
-			dateInfo := atSlice(a, 4)
-			if len(dateInfo) >= 2 {
-				year := int(atFloat(dateInfo, 0))
-				quarter := int(atFloat(dateInfo, 1))
-				ev.Date = fmt.Sprintf("%d-Q%d", year, quarter)
-			}
-		}
-
-		events = append(events, ev)
+// decodeEarningsEvent decodes one calendar entry. It reports false when the
+// entry has no [ticker, exchange] pair.
+func decodeEarningsEvent(item any) (models.EarningsEvent, bool) {
+	e, _ := item.([]any)
+	tickerArr := atSlice(e, 0)
+	if len(tickerArr) < 2 {
+		return models.EarningsEvent{}, false
 	}
 
-	return events, nil
+	ev := models.EarningsEvent{
+		Ticker:   atString(tickerArr, 0),
+		Exchange: atString(tickerArr, 1),
+		Name:     atString(atSlice(e, 3), 2),
+	}
+	if d := atSlice(e, 1); len(d) >= 3 {
+		ev.Date = fmt.Sprintf("%d-%02d-%02d", int(atFloat(d, 0)), int(atFloat(d, 1)), int(atFloat(d, 2)))
+	}
+	return ev, true
 }
 
 func TopHeadline(raw json.RawMessage) (*models.Headline, error) {

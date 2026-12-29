@@ -13,7 +13,7 @@ const (
 	MethodMarketIndices  = "Xhdx2e"
 	MethodMarketMovers   = "NATg1"
 	MethodTrending       = "lvVhof"
-	MethodEarnings       = "JFUMjd"
+	MethodEarnings       = "RmdyKd"
 	MethodTopHeadline    = "QKZUzd"
 )
 
@@ -72,8 +72,10 @@ func TrendingRequest() RPCRequest {
 	return RPCRequest{ID: MethodTrending, Params: []any{18}}
 }
 
+// EarningsRequest asks for the upcoming earnings calendar, with the parameters
+// the Google Finance earnings page sends.
 func EarningsRequest() RPCRequest {
-	return RPCRequest{ID: MethodEarnings, Params: []any{}}
+	return RPCRequest{ID: MethodEarnings, Params: []any{2, 0}}
 }
 
 func TopHeadlineRequest() RPCRequest {
