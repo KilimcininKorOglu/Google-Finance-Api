@@ -1,3 +1,3 @@
 module github.com/kilimcininkoroglu/google-finance-api
 
-go 1.25.0
+go 1.27.5

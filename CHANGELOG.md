@@ -28,6 +28,7 @@
 
 ### Security
 - Sent Strict-Transport-Security on requests that arrive over HTTPS
+- Raised Go from 1.25.0 to 1.27.5 in go.mod, the Docker builder and CI: Go 1.25 is no longer supported, and its builds carried 39 standard-library vulnerabilities in code the server calls, some fixed only on newer lines
 
 ## [1.1.4] - 2026-08-09
 
