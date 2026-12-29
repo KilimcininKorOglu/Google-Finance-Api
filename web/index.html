@@ -44,829 +44,626 @@
     }
   }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0d0d0d;
-      --surface: #141414;
-      --border: #222222;
-      --green: #00ff41;
-      --green-muted: #006b1d;
-      --green-faint: #002a0a;
-      --red: #ff2d2d;
-      --red-dim: #661212;
-      --dim: #00a028;
-    }
+      --font-body: Verdana, Tahoma, "DejaVu Sans", sans-serif;
+      --font-display: Georgia, "Times New Roman", Times, serif;
+      --font-mono: "Courier New", Courier, monospace;
 
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+      --color-bg: #EAEAEA;
+      --color-on-bg: #111111;
+      --color-on-bg-muted: #555555;
+      --color-link: #0000CC;
+      --color-link-visited: #551A8B;
+      --color-link-hover: #990000;
+      --color-error: #CC0000;
+      --color-danger: #990000;
+
+      --color-primary: #0000CC;
+      --color-on-primary: #FFFFFF;
+      --color-action: #FFCC00;
+      --color-action-hover: #FFD633;
+      --color-on-action: #000000;
+      --color-hot: #FF6600;
+      --color-on-hot: #000000;
+
+      --color-surface: #FFFFFF;
+      --color-surface-low: #F5F5DC;
+      --color-surface-high: #D4D0C8;
+      --color-on-surface: #111111;
+      --color-on-surface-muted: #444444;
+      --color-outline: #666666;
+      --color-outline-variant: #999999;
+
+      --color-bevel-light: #FFFFFF;
+      --color-bevel-mid: #A09C94;
+      --color-bevel-dark: #666666;
+      --bevel-raised: inset 1px 1px 0 var(--color-bevel-light), inset -1px -1px 0 var(--color-bevel-mid);
+      --bevel-pressed: inset 1px 1px 0 var(--color-bevel-dark), inset -1px -1px 0 var(--color-bevel-light);
+
+      /* Price direction and JSON highlighting; each reaches 4.5:1 on white and beige. */
+      --color-up: #006E00;
+      --color-down: #CC0000;
+      --color-json-string: #006E00;
+      --color-json-number: #7F0000;
+      --color-json-bool: #8A008A;
+
+      --radius: 0;
+      --content-width: 1024px;
+      --line-height: 1.45;
+    }
 
     *,
     *::before,
     *::after {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     html {
-      scroll-behavior: smooth;
+      background: var(--color-bg) radial-gradient(var(--color-surface-high) 1px, transparent 1px) 0 0 / 8px 8px;
     }
 
     body {
-      font-family: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
-      background: var(--bg);
-      color: var(--green);
-      font-size: 13px;
-      line-height: 1.6;
-      min-height: 100vh;
+      margin: 0;
+      padding: 16px 12px;
+      color: var(--color-on-bg);
+      font: 13px/var(--line-height) var(--font-body);
     }
 
-    ::selection {
-      background: var(--green);
-      color: var(--bg);
-    }
+    a { color: var(--color-link); text-decoration: underline; }
+    a:visited { color: var(--color-link-visited); }
+    a:hover { color: var(--color-link-hover); }
+    :focus-visible { outline: 2px dotted var(--color-on-bg); outline-offset: 1px; }
 
-    a {
-      color: var(--green);
-      text-decoration: none;
-    }
+    h1, h2, h3, p, ul, pre { margin: 0; }
 
-    a:hover {
-      text-decoration: underline;
-    }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
 
-    .scanline {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      pointer-events: none;
-      z-index: 9999;
-      background: repeating-linear-gradient(0deg,
-          transparent,
-          transparent 2px,
-          rgba(0, 255, 65, 0.015) 2px,
-          rgba(0, 255, 65, 0.015) 4px);
-    }
+    .skip-link { position: absolute; left: -9999px; }
+    .skip-link:focus { left: 12px; top: 12px; z-index: 30; padding: 4px 8px; border: 1px solid var(--color-outline); background: var(--color-surface); }
 
-    .container {
-      max-width: 960px;
+    /* --- Portal frame --- */
+    .portal {
+      max-width: var(--content-width);
       margin: 0 auto;
-      padding: 24px;
+      border: 1px solid var(--color-outline);
+      background: var(--color-surface);
     }
 
-    /* --- HEADER --- */
-    .header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 24px;
-      margin-bottom: 32px;
-    }
-
-    .ascii-logo {
-      font-size: 10px;
-      line-height: 1.2;
-      color: var(--green-muted);
-      margin: 0 0 16px 0;
-      padding: 0;
-      overflow-x: auto;
-    }
-
-    .header-meta {
+    /* --- Header --- */
+    .site-header {
       display: flex;
-      gap: 24px;
-      flex-wrap: wrap;
+      justify-content: space-between;
       align-items: center;
-    }
-
-    .header-meta span {
-      color: var(--dim);
-    }
-
-    .header-meta .val {
-      color: var(--green);
-    }
-
-    .blink {
-      animation: blink 1s step-end infinite;
-    }
-
-    @keyframes blink {
-      50% {
-        opacity: 0;
-      }
-    }
-
-    /* --- NAV --- */
-    .nav {
-      display: flex;
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-      margin-bottom: 32px;
-    }
-
-    .nav a {
-      flex: 1;
-      padding: 10px 12px;
-      background: var(--surface);
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-    }
-
-    .nav a:hover {
-      background: var(--green-faint);
-      text-decoration: none;
-    }
-
-    /* --- LIVE FEED --- */
-    .live-section {
-      margin-bottom: 32px;
-    }
-
-    .live-header {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .live-dot {
-      width: 6px;
-      height: 6px;
-      background: var(--green);
-      display: inline-block;
-      animation: pulse 2s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-
-      0%,
-      100% {
-        opacity: 1;
-      }
-
-      50% {
-        opacity: 0.3;
-      }
-    }
-
-    .live-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-    }
-
-    .live-card {
-      background: var(--surface);
+      gap: 12px;
       padding: 12px;
-      transition: background 0.15s;
+      border-bottom: 1px solid var(--color-outline);
+      background: var(--color-surface-high);
     }
 
-    .live-card.flash {
-      background: var(--green-faint);
+    .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+
+    .logo {
+      color: var(--color-primary);
+      font: 700 40px/44px var(--font-display);
     }
 
-    .live-ticker {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      color: var(--dim);
+    .label-new {
+      padding: 1px 6px;
+      border: 1px solid var(--color-outline);
+      background: var(--color-hot);
+      color: var(--color-on-hot);
+      font: 700 12px var(--font-mono);
     }
 
-    .live-name {
-      font-size: 11px;
-      margin: 4px 0 8px;
+    .slogan { flex-basis: 100%; font-size: 12px; }
+
+    .header-side { display: flex; align-items: center; gap: 10px; }
+
+    .best-viewed {
+      padding: 2px 6px;
+      border: 1px solid var(--color-outline);
+      background: var(--color-surface);
+      font: 12px var(--font-mono);
       white-space: nowrap;
+    }
+
+    /* --- Buttons --- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border: 1px solid var(--color-outline);
+      border-radius: var(--radius);
+      background: var(--color-surface-high);
+      box-shadow: var(--bevel-raised);
+      color: var(--color-on-surface);
+      font: 700 13px/var(--line-height) var(--font-body);
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .btn:visited { color: var(--color-on-surface); }
+    .btn:hover { color: var(--color-primary); }
+    .btn:active, .btn[aria-pressed="true"] { box-shadow: var(--bevel-pressed); }
+    .btn[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
+    .btn[disabled] { opacity: 0.6; cursor: wait; }
+    .btn-primary, .btn-primary:visited { background: var(--color-action); color: var(--color-on-action); }
+    .btn-primary:hover { background: var(--color-action-hover); color: var(--color-on-action); }
+    .btn-white, .btn-white:visited { background: var(--color-surface); color: var(--color-on-surface); }
+
+    /* --- Small-screen menu --- */
+    .mobile-menu { display: none; position: relative; }
+    .mobile-menu summary { list-style: none; }
+    .mobile-menu summary::-webkit-details-marker { display: none; }
+    .mobile-menu ul {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      z-index: 20;
+      min-width: 200px;
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--color-outline);
+      background: var(--color-surface-low);
+    }
+    .mobile-menu li + li { border-top: 1px solid var(--color-outline-variant); }
+    .mobile-menu a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; font-weight: 700; }
+
+    /* --- Ticker band --- */
+    .ticker {
       overflow: hidden;
-      text-overflow: ellipsis;
+      border-bottom: 1px solid var(--color-outline);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font: 700 12px/24px var(--font-mono);
+      white-space: nowrap;
+    }
+    .ticker-track { display: inline-block; padding-left: 12px; }
+    .ticker-track.is-running { padding-left: 0; animation: ticker-scroll 28s linear infinite; }
+    .ticker:hover .ticker-track, .ticker:focus .ticker-track { animation-play-state: paused; }
+    .ticker-sep { padding: 0 12px; }
+
+    @keyframes ticker-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
     }
 
-    .live-price {
-      font-size: 20px;
+    /* --- Top menu --- */
+    .top-menu ul {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 6px 12px;
+      list-style: none;
+      border-bottom: 1px solid var(--color-outline);
+      background: var(--color-surface-low);
       font-weight: 700;
-      letter-spacing: -1px;
+    }
+    .top-menu li + li::before { content: "|"; padding: 0 10px; color: var(--color-on-bg-muted); font-weight: 400; }
+
+    /* --- Three columns --- */
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr) 240px;
+      grid-template-areas: "left main right";
     }
 
-    .live-change {
-      font-size: 11px;
-      margin-top: 4px;
+    .col-side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 12px;
+      background: var(--color-surface-low);
+    }
+    .col-left { grid-area: left; border-right: 1px solid var(--color-outline); }
+    .col-right { grid-area: right; border-left: 1px solid var(--color-outline); }
+
+    .col-main {
+      grid-area: main;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+      padding: 16px 12px;
     }
 
-    .live-change.up {
-      color: var(--green);
+    /* --- Boxes --- */
+    .card { border: 1px solid var(--color-outline); background: var(--color-surface); }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 8px;
+      border-bottom: 1px solid var(--color-outline);
+      background: var(--color-surface-high);
+      font: 700 13px/18px var(--font-body);
     }
+    .card-head.is-blue { background: var(--color-primary); color: var(--color-on-primary); }
+    .card-body { padding: 8px; }
+    .card-body p + p { margin-top: 8px; }
 
-    .live-change.down {
-      color: var(--red);
-    }
+    .stats { padding: 0; list-style: none; font: 700 12px/1.7 var(--font-mono); }
+    .stats li::before { content: "\2022  "; }
+    .stats .num { color: var(--color-primary); }
 
-    .live-loading {
-      color: var(--dim);
-      padding: 24px;
-      text-align: center;
-      border: 1px solid var(--border);
-    }
+    .link-list { padding: 0; list-style: none; }
+    .link-list li + li { margin-top: 4px; }
 
-    /* --- SECTION --- */
-    .section {
-      margin-bottom: 40px;
-    }
+    .format-list { padding: 0; list-style: none; }
+    .format-list li + li { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--color-outline-variant); }
+    .format-list strong { display: block; }
+    .format-list code { font: 12px var(--font-mono); }
+    .format-list .example { display: block; color: var(--color-on-surface-muted); font: 11px var(--font-mono); }
 
     .section-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
+      padding-bottom: 2px;
+      border-bottom: 2px solid var(--color-outline);
+      font: 18px var(--font-display);
     }
 
-    /* --- ABOUT --- */
-    .about-text {
-      max-width: 720px;
-    }
-
-    .about-text p {
-      margin-bottom: 12px;
-    }
-
-    .stat-row {
-      display: flex;
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-      margin-top: 16px;
-    }
-
-    .stat-box {
-      flex: 1;
-      background: var(--surface);
-      padding: 16px;
+    /* --- Explorer (action box) --- */
+    .action-box {
+      padding: 12px;
+      border: 2px solid var(--color-outline);
+      background: var(--color-action);
+      color: var(--color-on-action);
       text-align: center;
     }
+    .action-title { font: 22px var(--font-display); }
+    .action-lead { margin-top: 4px; }
 
-    .stat-val {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -1px;
-    }
+    .segmented { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+    .segmented .btn { margin: 0 -1px -1px 0; font: 700 12px var(--font-mono); }
 
-    .stat-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      color: var(--dim);
-      margin-top: 4px;
-    }
-
-    /* --- ENDPOINTS TABLE --- */
-    .ep-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    .ep-table th {
+    .explorer-form {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
       text-align: left;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      padding: 8px 12px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
+    }
+    .explorer-form label { font-weight: 700; }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 4px 6px;
+      border: 2px solid;
+      border-color: var(--color-bevel-dark) var(--color-bevel-light) var(--color-bevel-light) var(--color-bevel-dark);
+      border-radius: var(--radius);
+      background: var(--color-surface);
+      color: var(--color-on-surface);
+      font: 13px var(--font-mono);
     }
 
-    .ep-table td {
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--border);
+    .explorer-status { margin-top: 8px; font: 700 12px var(--font-mono); text-align: left; }
+    .explorer-status.is-error { color: var(--color-danger); }
+
+    .explorer-output {
+      max-height: 360px;
+      margin-top: 6px;
+      padding: 8px;
+      overflow: auto;
+      border: 2px solid;
+      border-color: var(--color-bevel-dark) var(--color-bevel-light) var(--color-bevel-light) var(--color-bevel-dark);
+      background: var(--color-surface);
+      color: var(--color-on-surface);
+      font: 12px/1.5 var(--font-mono);
+      text-align: left;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .explorer-output .key { color: var(--color-primary); }
+    .explorer-output .str { color: var(--color-json-string); }
+    .explorer-output .num { color: var(--color-json-number); }
+    .explorer-output .bool { color: var(--color-json-bool); }
+    .explorer-output .null { color: var(--color-on-surface-muted); }
+
+    /* --- Endpoint board --- */
+    .board-wrap { margin-top: 8px; }
+    .board { width: 100%; border: 1px solid var(--color-outline); border-collapse: collapse; background: var(--color-surface); }
+    .board th {
+      padding: 4px 8px;
+      background: var(--color-primary);
+      color: var(--color-on-primary);
       font-size: 12px;
-      vertical-align: top;
+      text-align: left;
     }
-
-    .ep-table tr:hover td {
-      background: var(--surface);
-    }
-
-    .method {
-      color: var(--green);
-      font-weight: 700;
-    }
-
-    .ep-path {
-      color: var(--green);
-    }
-
-    .ep-desc {
-      color: var(--dim);
-      font-size: 11px;
-    }
+    .board td { padding: 4px 8px; border-top: 1px solid var(--color-outline-variant); vertical-align: top; }
+    .board tbody tr:nth-child(even) { background: var(--color-surface-low); }
+    .board .method { color: var(--color-primary); font: 700 12px var(--font-mono); }
+    .board .ep-path { font: 700 12px var(--font-mono); white-space: nowrap; }
 
     .tag {
       display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      padding: 2px 6px;
-      background: var(--green-faint);
-      border: 1px solid var(--green-muted);
+      padding: 1px 6px;
+      border: 1px solid var(--color-outline);
+      background: var(--color-surface-low);
+      font-size: 12px;
     }
 
-    .tag-market {
-      background: var(--green-faint);
-      border-color: var(--green-muted);
+    /* --- Live prices --- */
+    .live-list { padding: 0; list-style: none; }
+    .live-list li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 6px;
+      padding: 4px 8px;
+      transition: background-color 0.6s;
     }
+    .live-list li + li { border-top: 1px solid var(--color-outline-variant); }
+    .live-list li.flash { background: var(--color-surface-low); }
+    .lp-ticker { font: 700 12px var(--font-mono); }
+    .lp-price { font: 700 12px var(--font-mono); text-align: right; }
+    .lp-name { overflow: hidden; color: var(--color-on-surface-muted); font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }
+    .lp-change { font: 700 12px var(--font-mono); text-align: right; }
+    .lp-change.up { color: var(--color-up); }
+    .lp-change.down { color: var(--color-down); }
+    .live-empty { padding: 8px; color: var(--color-on-surface-muted); }
+    .sse-status { font: 700 12px var(--font-mono); }
 
-    .tag-live {
-      background: #0a0020;
-      border-color: #4040ff;
-      color: #6060ff;
-    }
+    /* --- Promotion --- */
+    .promo { padding: 12px; border: 1px solid var(--color-outline); background: var(--color-hot); color: var(--color-on-hot); }
+    .promo h2 { font: 18px var(--font-display); }
+    .promo p { margin: 6px 0 10px; font-size: 12px; }
 
-    .tag-system {
-      background: #1a1a1a;
-      border-color: #333;
-      color: #666;
-    }
-
-    /* --- EXPLORER --- */
-    .explorer {
-      border: 1px solid var(--border);
-    }
-
-    .explorer-bar {
+    /* --- Footer --- */
+    .site-footer {
       display: flex;
-      gap: 1px;
-      background: var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .explorer-bar button {
-      padding: 8px 12px;
-      background: var(--surface);
-      border: none;
-      color: var(--green);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      letter-spacing: 0.5px;
-    }
-
-    .explorer-bar button:hover {
-      background: var(--green-faint);
-    }
-
-    .explorer-bar button.active {
-      background: var(--green-faint);
-      border-bottom: 1px solid var(--green);
-    }
-
-    .explorer-input {
-      display: flex;
-      gap: 1px;
-      background: var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .explorer-input input {
-      flex: 1;
+      flex-direction: column;
+      gap: 10px;
       padding: 10px 12px;
-      background: var(--bg);
-      border: none;
-      color: var(--green);
-      font-family: inherit;
+      border-top: 1px solid var(--color-outline);
+      background: var(--color-surface-high);
       font-size: 12px;
-      outline: none;
+      text-align: center;
+    }
+    .footer-menu { display: flex; flex-wrap: wrap; justify-content: center; padding: 0; list-style: none; }
+    .footer-menu li + li::before { content: "|"; padding: 0 8px; color: var(--color-on-bg-muted); }
+    .footer-meta { color: var(--color-on-surface-muted); font-size: 11px; }
+    .footer-meta span + span { margin-left: 12px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
 
-    .explorer-input input::placeholder {
-      color: var(--dim);
+    @media (max-width: 960px) {
+      .site-header { position: sticky; top: 0; z-index: 10; height: 52px; padding: 0 12px; }
+      .logo { font-size: 24px; line-height: 28px; }
+      .slogan, .label-new, .best-viewed, .ticker, .top-menu { display: none; }
+      .mobile-menu { display: block; }
+      .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "right" "left"; }
+      .col-left, .col-right { border: 0; border-top: 1px solid var(--color-outline); }
+      .btn { min-height: 44px; }
+      input[type="text"] { min-height: 44px; font-size: 16px; }
+      .link-list a, .footer-menu a { display: inline-flex; align-items: center; min-height: 44px; }
     }
 
-    .explorer-input button {
-      padding: 10px 16px;
-      background: var(--green-faint);
-      border: none;
-      border-left: 1px solid var(--green-muted);
-      color: var(--green);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+    @media (max-width: 760px) {
+      .explorer-form { grid-template-columns: minmax(0, 1fr); }
     }
 
-    .explorer-output {
-      background: var(--bg);
-      padding: 16px;
-      max-height: 400px;
-      overflow: auto;
-      font-size: 12px;
-      white-space: pre-wrap;
-      word-break: break-all;
-    }
-
-    .explorer-output .str {
-      color: var(--green);
-    }
-
-    .explorer-output .num {
-      color: #ff8c00;
-    }
-
-    .explorer-output .key {
-      color: #00bfff;
-    }
-
-    .explorer-output .bool {
-      color: #ff6ec7;
-    }
-
-    .explorer-output .null {
-      color: var(--dim);
-    }
-
-    .explorer-status {
-      padding: 8px 12px;
-      background: var(--surface);
-      font-size: 11px;
-      color: var(--dim);
-    }
-
-    /* --- OPENAPI --- */
-    .openapi-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      background: var(--green-faint);
-      border: 1px solid var(--green-muted);
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .openapi-link:hover {
-      background: var(--green-muted);
-      text-decoration: none;
-    }
-
-    /* --- FOOTER --- */
-    .footer {
-      border-top: 1px solid var(--border);
-      padding-top: 16px;
-      margin-top: 48px;
-      font-size: 11px;
-      color: var(--dim);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    /* --- RESPONSIVE --- */
     @media (max-width: 640px) {
-      .container {
-        padding: 16px;
+      body { padding: 0; }
+      .portal { border: 0; }
+      .header-side .btn-primary { display: none; }
+      .footer-menu { gap: 6px; }
+      .footer-menu li + li::before { content: none; }
+      .footer-menu a {
+        padding: 0 10px;
+        border: 1px solid var(--color-outline);
+        background: var(--color-surface);
+        box-shadow: var(--bevel-raised);
       }
+    }
 
-      .ascii-logo {
-        font-size: 7px;
-      }
-
-      .nav {
-        flex-wrap: wrap;
-      }
-
-      .nav a {
-        min-width: 80px;
-      }
-
-      .stat-row {
-        flex-wrap: wrap;
-      }
-
-      .stat-box {
-        min-width: 120px;
-      }
-
-      .live-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .explorer-bar {
-        flex-wrap: wrap;
-      }
-
-      #endpoints {
-        overflow-x: auto;
-      }
+    @media (max-width: 520px) {
+      .board thead, .board .col-method, .board .col-group { display: none; }
+      .board, .board tbody, .board tr, .board td { display: block; }
+      .board tr { padding: 4px 8px; border-top: 1px solid var(--color-outline-variant); }
+      .board tbody tr:first-child { border-top: 0; }
+      .board td { padding: 0; border: 0; }
+      .segmented { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
 
 <body>
-  <div class="scanline"></div>
-  <div class="container">
+  <a class="skip-link" href="#explorer">Skip to the explorer</a>
+  <div class="portal">
 
-    <h1 class="sr-only">Google Finance API — Free Real-Time Market Data REST API</h1>
-    <header class="header">
-<!-- prettier-ignore -->
-<pre class="ascii-logo">
- ██████╗  ██████╗  ██████╗  ██████╗ ██╗     ███████╗    ███████╗██╗███╗   ██╗ █████╗ ███╗   ██╗ ██████╗███████╗
-██╔════╝ ██╔═══██╗██╔═══██╗██╔════╝ ██║     ██╔════╝    ██╔════╝██║████╗  ██║██╔══██╗████╗  ██║██╔════╝██╔════╝
-██║  ███╗██║   ██║██║   ██║██║  ███╗██║     █████╗      █████╗  ██║██╔██╗ ██║███████║██╔██╗ ██║██║     █████╗
-██║   ██║██║   ██║██║   ██║██║   ██║██║     ██╔══╝      ██╔══╝  ██║██║╚██╗██║██╔══██║██║╚██╗██║██║     ██╔══╝
-╚██████╔╝╚██████╔╝╚██████╔╝╚██████╔╝███████╗███████╗    ██║     ██║██║ ╚████║██║  ██║██║ ╚████║╚██████╗███████╗
- ╚═════╝  ╚═════╝  ╚═════╝  ╚═════╝ ╚══════╝╚══════╝    ╚═╝     ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝╚══════╝
-                                                    ── Unofficial REST API ──
-</pre>
-      <div class="header-meta">
-        <span>VERSION <span class="val" id="api-version">...</span></span>
-        <span>LANG <span class="val">GO</span></span>
-        <span class="val blink">_</span>
+    <header class="site-header">
+      <div class="brand">
+        <h1 class="logo">Google Finance API<span class="sr-only"> — Free Real-Time Market Data REST API</span></h1>
+        <span class="label-new">NEW!</span>
+        <p class="slogan">Live market data over plain HTTP. No API key, no sign-up, no modem squeal.</p>
+      </div>
+      <div class="header-side">
+        <span class="best-viewed">Best viewed at 800x600</span>
+        <a class="btn btn-primary" href="#explorer">Try an endpoint</a>
+        <details class="mobile-menu">
+          <summary class="btn">Menu</summary>
+          <ul>
+            <li><a href="#explorer">Explorer</a></li>
+            <li><a href="#live">Live prices</a></li>
+            <li><a href="#endpoints">Endpoints</a></li>
+            <li><a href="#ticker-format">Ticker formats</a></li>
+            <li><a href="#openapi">OpenAPI and docs</a></li>
+          </ul>
+        </details>
       </div>
     </header>
 
-    <nav class="nav">
-      <a href="#live">LIVE</a>
-      <a href="#about">ABOUT</a>
-      <a href="#endpoints">ENDPOINTS</a>
-      <a href="#explorer">EXPLORER</a>
-      <a href="#openapi">OPENAPI</a>
+    <div class="ticker" tabindex="0" aria-label="Live price ticker. It stops while the pointer or the keyboard focus is on it.">
+      <div class="ticker-track" id="ticker-track">Waiting for the first prices from the live feed...</div>
+    </div>
+
+    <nav class="top-menu" aria-label="Sections">
+      <ul>
+        <li><a href="#explorer">Explorer</a></li>
+        <li><a href="#live">Live prices</a></li>
+        <li><a href="#endpoints">Endpoints</a></li>
+        <li><a href="#ticker-format">Ticker formats</a></li>
+        <li><a href="#openapi">OpenAPI and docs</a></li>
+      </ul>
     </nav>
 
-    <section id="live" class="live-section">
-      <div class="live-header">
-        <span class="live-dot"></span> LIVE FEED
-        <span style="color:var(--dim);font-weight:400;font-size:11px;margin-left:auto"
-          id="sse-status">connecting...</span>
-      </div>
-      <div id="live-grid" class="live-loading">
-        initializing stream...<span class="blink">_</span>
-      </div>
-    </section>
+    <div class="layout">
 
-    <section id="about" class="section">
-      <div class="section-title">ABOUT</div>
-      <div class="about-text">
-        <p>Unofficial REST API that wraps Google Finance's internal batchexecute RPC endpoint. No API key required. No
-          external dependencies. One HTTP request returns real-time quotes, company data, financial statements, charts,
-          and news.</p>
-        <p>Supports stocks, ETFs, indices, crypto pairs, and forex across all exchanges Google Finance covers: NASDAQ,
-          NYSE, IST, KRX, TYO, LSE, and more.</p>
-      </div>
-      <div class="stat-row">
-        <div class="stat-box">
-          <div class="stat-val">22</div>
-          <div class="stat-label">ENDPOINTS</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val">17</div>
-          <div class="stat-label">RPC METHODS</div>
-        </div>
-      </div>
-    </section>
+      <main class="col-main" id="main">
+        <section id="explorer" class="action-box" aria-labelledby="explorer-title">
+          <h2 class="action-title" id="explorer-title">Try an endpoint</h2>
+          <p class="action-lead">Pick an example or type any path, then run it. The answer comes straight from this server.</p>
+          <div class="segmented" id="explorer-tabs" role="group" aria-label="Example requests">
+            <button type="button" class="btn" aria-pressed="true" data-path="/v1/quote/GOOGL:NASDAQ">quote</button>
+            <button type="button" class="btn" aria-pressed="false" data-path="/v1/company/AAPL:NASDAQ">company</button>
+            <button type="button" class="btn" aria-pressed="false" data-path="/v1/chart/MSFT:NASDAQ?range=1M">chart</button>
+            <button type="button" class="btn" aria-pressed="false" data-path="/v1/news/TSLA:NASDAQ">news</button>
+            <button type="button" class="btn" aria-pressed="false" data-path="/v1/financials/GOOGL:NASDAQ?type=annual">financials</button>
+            <button type="button" class="btn" aria-pressed="false" data-path="/v1/summary/GOOGL:NASDAQ">summary</button>
+            <button type="button" class="btn" aria-pressed="false" data-path="/v1/congress/GOOGL:NASDAQ">congress</button>
+            <button type="button" class="btn" aria-pressed="false" data-path="/v1/market/indices">indices</button>
+            <button type="button" class="btn" aria-pressed="false" data-path="/v1/market/movers?category=gainers&amp;count=5">movers</button>
+            <button type="button" class="btn" aria-pressed="false" data-path="/v1/market/sectors">sectors</button>
+          </div>
+          <form class="explorer-form" id="explorer-form">
+            <label for="explorer-url">Request path</label>
+            <input type="text" id="explorer-url" value="/v1/quote/GOOGL:NASDAQ" spellcheck="false" autocomplete="off">
+            <button type="submit" class="btn" id="explorer-run">Run request</button>
+          </form>
+          <p class="explorer-status" id="explorer-status" role="status">Ready when you are.</p>
+          <pre class="explorer-output" id="explorer-output" tabindex="0" aria-label="Response body">// The response appears here.</pre>
+        </section>
 
-    <section id="endpoints" class="section">
-      <div class="section-title">ENDPOINTS</div>
-      <table class="ep-table">
-        <thead>
-          <tr>
-            <th>METHOD</th>
-            <th>PATH</th>
-            <th>DESCRIPTION</th>
-            <th>TAG</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/quote/{ticker}</td>
-            <td class="ep-desc">Real-time price, change, market data</td>
-            <td><span class="tag">TICKER</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/company/{ticker}</td>
-            <td class="ep-desc">Company info, CEO, sector, metrics</td>
-            <td><span class="tag">TICKER</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/chart/{ticker}?range=</td>
-            <td class="ep-desc">Historical price chart (1D to MAX)</td>
-            <td><span class="tag">TICKER</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/news/{ticker}</td>
-            <td class="ep-desc">Latest news articles</td>
-            <td><span class="tag">TICKER</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/financials/{ticker}?type=</td>
-            <td class="ep-desc">Revenue, EPS, P/E (quarterly/annual)</td>
-            <td><span class="tag">TICKER</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/related/{ticker}</td>
-            <td class="ep-desc">Related stocks</td>
-            <td><span class="tag">TICKER</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/classification/{ticker}</td>
-            <td class="ep-desc">Descriptive classification labels</td>
-            <td><span class="tag">TICKER</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/analyst/{ticker}</td>
-            <td class="ep-desc">Curated news and analysis articles</td>
-            <td><span class="tag">TICKER</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/context/{ticker}</td>
-            <td class="ep-desc">Cross-exchange listings of the symbol</td>
-            <td><span class="tag">TICKER</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/congress/{ticker}</td>
-            <td class="ep-desc">Trades disclosed by members of Congress</td>
-            <td><span class="tag">TICKER</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/transcript/{ticker}</td>
-            <td class="ep-desc">Latest earnings call transcript</td>
-            <td><span class="tag">TICKER</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/summary/{ticker}</td>
-            <td class="ep-desc">AI-generated bullish and bearish outlook</td>
-            <td><span class="tag">TICKER</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/full/{ticker}</td>
-            <td class="ep-desc">Combined: quote+company+chart+news</td>
-            <td><span class="tag">TICKER</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/market/indices</td>
-            <td class="ep-desc">Global market indices</td>
-            <td><span class="tag tag-market">MARKET</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/market/movers</td>
-            <td class="ep-desc">Top gainers, losers, most active</td>
-            <td><span class="tag tag-market">MARKET</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/market/trending</td>
-            <td class="ep-desc">Currently trending stocks</td>
-            <td><span class="tag tag-market">MARKET</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/market/earnings</td>
-            <td class="ep-desc">Upcoming earnings calendar</td>
-            <td><span class="tag tag-market">MARKET</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/market/headlines</td>
-            <td class="ep-desc">Top finance headline</td>
-            <td><span class="tag tag-market">MARKET</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/market/sectors</td>
-            <td class="ep-desc">US equity sector indices</td>
-            <td><span class="tag tag-market">MARKET</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/live</td>
-            <td class="ep-desc">SSE real-time price stream</td>
-            <td><span class="tag tag-live">LIVE</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/v1/live/snapshot</td>
-            <td class="ep-desc">One-shot JSON of current live quotes</td>
-            <td><span class="tag tag-live">LIVE</span></td>
-          </tr>
-          <tr>
-            <td class="method">GET</td>
-            <td class="ep-path">/healthz</td>
-            <td class="ep-desc">Health check</td>
-            <td><span class="tag tag-system">SYSTEM</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
+        <section id="endpoints" aria-labelledby="endpoints-title">
+          <h2 class="section-title" id="endpoints-title">All 22 endpoints</h2>
+          <div class="board-wrap">
+            <table class="board">
+              <thead>
+                <tr>
+                  <th class="col-method" scope="col">Method</th>
+                  <th scope="col">Path</th>
+                  <th scope="col">What it returns</th>
+                  <th class="col-group" scope="col">Group</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/quote/{ticker}</td><td>Real-time price, change, market data</td><td class="col-group"><span class="tag">Ticker</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/company/{ticker}</td><td>Company info, CEO, sector, metrics</td><td class="col-group"><span class="tag">Ticker</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/chart/{ticker}?range=</td><td>Historical price chart (1D to MAX)</td><td class="col-group"><span class="tag">Ticker</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/news/{ticker}</td><td>Latest news articles</td><td class="col-group"><span class="tag">Ticker</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/financials/{ticker}?type=</td><td>Revenue, EPS, P/E (quarterly or annual)</td><td class="col-group"><span class="tag">Ticker</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/related/{ticker}</td><td>Related stocks</td><td class="col-group"><span class="tag">Ticker</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/classification/{ticker}</td><td>Descriptive classification labels</td><td class="col-group"><span class="tag">Ticker</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/analyst/{ticker}</td><td>Curated news and analysis articles</td><td class="col-group"><span class="tag">Ticker</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/context/{ticker}</td><td>Cross-exchange listings of the symbol</td><td class="col-group"><span class="tag">Ticker</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/congress/{ticker}</td><td>Trades disclosed by members of Congress</td><td class="col-group"><span class="tag">Ticker</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/transcript/{ticker}</td><td>Latest earnings call transcript</td><td class="col-group"><span class="tag">Ticker</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/summary/{ticker}</td><td>AI-generated bullish and bearish outlook</td><td class="col-group"><span class="tag">Ticker</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/full/{ticker}</td><td>Quote, company, chart and news in one request</td><td class="col-group"><span class="tag">Ticker</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/market/indices</td><td>Global market indices</td><td class="col-group"><span class="tag">Market</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/market/movers</td><td>Top gainers, losers, most active</td><td class="col-group"><span class="tag">Market</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/market/trending</td><td>Currently trending stocks</td><td class="col-group"><span class="tag">Market</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/market/earnings</td><td>Upcoming earnings calendar</td><td class="col-group"><span class="tag">Market</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/market/headlines</td><td>Top finance headline</td><td class="col-group"><span class="tag">Market</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/market/sectors</td><td>US equity sector indices</td><td class="col-group"><span class="tag">Market</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/live</td><td>SSE real-time price stream</td><td class="col-group"><span class="tag">Live</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/v1/live/snapshot</td><td>One-shot JSON of current live quotes</td><td class="col-group"><span class="tag">Live</span></td></tr>
+                <tr><td class="method col-method">GET</td><td class="ep-path">/healthz</td><td>Health check and version</td><td class="col-group"><span class="tag">System</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
 
-    <section id="explorer" class="section">
-      <div class="section-title">EXPLORER</div>
-      <div class="explorer">
-        <div class="explorer-bar" id="explorer-tabs">
-          <button class="active" data-path="/v1/quote/GOOGL:NASDAQ">quote</button>
-          <button data-path="/v1/company/AAPL:NASDAQ">company</button>
-          <button data-path="/v1/chart/MSFT:NASDAQ?range=1M">chart</button>
-          <button data-path="/v1/news/TSLA:NASDAQ">news</button>
-          <button data-path="/v1/financials/GOOGL:NASDAQ?type=annual">financials</button>
-          <button data-path="/v1/classification/AAPL:NASDAQ">classification</button>
-          <button data-path="/v1/analyst/AAPL:NASDAQ">analyst</button>
-          <button data-path="/v1/context/AAPL:NASDAQ">context</button>
-          <button data-path="/v1/market/indices">indices</button>
-          <button data-path="/v1/market/trending">trending</button>
-        </div>
-        <div class="explorer-input">
-          <input type="text" id="explorer-url" value="/v1/quote/GOOGL:NASDAQ" placeholder="/v1/quote/THYAO:IST">
-          <button id="explorer-run">RUN</button>
-        </div>
-        <div class="explorer-status" id="explorer-status">ready_</div>
-        <div class="explorer-output" id="explorer-output">// click RUN or select an endpoint above<span
-            class="blink">_</span></div>
-      </div>
-    </section>
+      <aside class="col-side col-right" aria-label="Live prices and news">
+        <section id="live" class="card" aria-labelledby="live-title">
+          <h2 class="card-head is-blue"><span id="live-title">Live prices</span><span class="sse-status" id="sse-status">connecting...</span></h2>
+          <ul class="live-list" id="live-grid">
+            <li class="live-empty">Waiting for the first update. The feed refreshes every 15 seconds.</li>
+          </ul>
+        </section>
 
-    <section id="ticker-format" class="section">
-      <div class="section-title">TICKER FORMAT</div>
-      <table class="ep-table">
-        <thead>
-          <tr>
-            <th>TYPE</th>
-            <th>FORMAT</th>
-            <th>EXAMPLE</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Stock</td>
-            <td class="ep-path">SYMBOL:EXCHANGE</td>
-            <td>THYAO:IST, GOOGL:NASDAQ</td>
-          </tr>
-          <tr>
-            <td>Index</td>
-            <td class="ep-path">.SYMBOL:EXCHANGE</td>
-            <td>.DJI:INDEXDJX</td>
-          </tr>
-          <tr>
-            <td>Crypto</td>
-            <td class="ep-path">BASE-QUOTE</td>
-            <td>BTC-USD, ETH-USD</td>
-          </tr>
-          <tr>
-            <td>Forex</td>
-            <td class="ep-path">BASE-QUOTE</td>
-            <td>EUR-USD, GBP-USD</td>
-          </tr>
-          <tr>
-            <td>ETF</td>
-            <td class="ep-path">SYMBOL:EXCHANGE</td>
-            <td>SPY:NYSEARCA</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
+        <section class="promo" aria-labelledby="promo-title">
+          <h2 id="promo-title">NEW! Four fresh endpoints</h2>
+          <p>Congress trades, earnings call transcripts, AI summaries and sector indices. Same plain JSON, still no API key.</p>
+          <a class="btn btn-white" href="#endpoints">See them in the list</a>
+        </section>
+      </aside>
 
-    <section id="openapi" class="section">
-      <div class="section-title">OPENAPI SPECIFICATION</div>
-      <p style="margin-bottom:16px">OpenAPI 3.1 specification with all endpoints, parameters, and response schemas.</p>
-      <a href="/openapi.json" target="_blank" class="openapi-link">[GET] /openapi.json</a>
-    </section>
+      <aside class="col-side col-left" aria-label="About and documents">
+        <section id="about" class="card" aria-labelledby="about-title">
+          <h2 class="card-head" id="about-title">About this API</h2>
+          <div class="card-body">
+            <p>Unofficial REST API that wraps Google Finance's internal batchexecute RPC endpoint. No API key, no external dependencies.</p>
+            <p>Covers stocks, ETFs, indices, crypto pairs and forex on NASDAQ, NYSE, IST, KRX, TYO, LSE and more.</p>
+          </div>
+        </section>
 
-    <footer class="footer">
-      <span id="footer-version">google-finance-api</span>
-      <span><a
-          href="https://github.com/KilimcininKorOglu/Google-Finance-Api">github.com/KilimcininKorOglu/Google-Finance-Api</a></span>
-      <span>MIT License</span>
+        <section class="card" aria-labelledby="numbers-title">
+          <h2 class="card-head" id="numbers-title">By the numbers</h2>
+          <div class="card-body">
+            <ul class="stats">
+              <li><span class="num">22</span> endpoints</li>
+              <li><span class="num">17</span> RPC methods</li>
+              <li><span class="num">8</span> live tickers</li>
+              <li><span class="num">15</span> s refresh</li>
+              <li>version <span class="num" id="api-version">...</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="ticker-format" class="card" aria-labelledby="format-title">
+          <h2 class="card-head" id="format-title">Ticker formats</h2>
+          <div class="card-body">
+            <ul class="format-list">
+              <li><strong>Stock</strong><code>SYMBOL:EXCHANGE</code><span class="example">THYAO:IST, GOOGL:NASDAQ</span></li>
+              <li><strong>Index</strong><code>.SYMBOL:EXCHANGE</code><span class="example">.DJI:INDEXDJX</span></li>
+              <li><strong>Crypto</strong><code>BASE-QUOTE</code><span class="example">BTC-USD, ETH-USD</span></li>
+              <li><strong>Forex</strong><code>BASE-QUOTE</code><span class="example">EUR-USD, GBP-USD</span></li>
+              <li><strong>ETF</strong><code>SYMBOL:EXCHANGE</code><span class="example">SPY:NYSEARCA</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="openapi" class="card" aria-labelledby="openapi-title">
+          <h2 class="card-head" id="openapi-title">OpenAPI and docs</h2>
+          <div class="card-body">
+            <ul class="link-list">
+              <li><a href="/openapi.json">OpenAPI 3.1 specification</a></li>
+              <li><a href="/index.html.md">This page in Markdown</a></li>
+              <li><a href="/llms.txt">llms.txt for AI agents</a></li>
+              <li><a href="https://github.com/KilimcininKorOglu/Google-Finance-Api">Source code on GitHub</a></li>
+            </ul>
+          </div>
+        </section>
+      </aside>
+
+    </div>
+
+    <footer class="site-footer">
+      <nav aria-label="Documents">
+        <ul class="footer-menu">
+          <li><a href="/openapi.json">OpenAPI</a></li>
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/index.html.md">Markdown</a></li>
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+          <li><a href="https://github.com/KilimcininKorOglu/Google-Finance-Api">Source code</a></li>
+        </ul>
+      </nav>
+      <p>Hand-coded in Go with zero dependencies. Refresh as often as you like, nobody is paying per minute.</p>
+      <p class="footer-meta"><span id="footer-version">google-finance-api</span><span>MIT License</span></p>
     </footer>
 
   </div>
 
   <script>
     (function () {
-      const grid = document.getElementById('live-grid');
+      const list = document.getElementById('live-grid');
       const status = document.getElementById('sse-status');
+      const track = document.getElementById('ticker-track');
       let quotes = {};
 
       function esc(s) {
@@ -875,46 +672,74 @@
         return d.innerHTML;
       }
 
-      function renderGrid() {
-        const keys = Object.keys(quotes);
-        if (keys.length === 0) return;
-        grid.className = 'live-grid';
-        grid.innerHTML = keys.map(t => {
+      function formatQuote(q) {
+        const up = q.change >= 0;
+        const sign = up ? '+' : '';
+        const sym = q.currency === 'TRY' ? '₺' : q.currency === 'USD' ? '$' : q.currency === 'EUR' ? '€' : '';
+        const price = q.type === 'crypto' ? q.price.toLocaleString('en-US', { maximumFractionDigits: 2 }) : q.price.toFixed(2);
+        return {
+          up: up,
+          price: sym + price,
+          change: (up ? '▲ ' : '▼ ') + sign + q.changePercent.toFixed(2) + '%'
+        };
+      }
+
+      function rowId(ticker) {
+        return 'lc-' + ticker.replace(/[:.]/g, '_');
+      }
+
+      function renderList(keys) {
+        list.innerHTML = keys.map(function (t) {
           const q = quotes[t];
-          const up = q.change >= 0;
-          const sign = up ? '+' : '';
-          const sym = q.currency === 'TRY' ? '₺' : q.currency === 'USD' ? '$' : q.currency === 'EUR' ? '€' : '';
-          const price = q.type === 'crypto' ? q.price.toLocaleString('en-US', { maximumFractionDigits: 2 }) : q.price.toFixed(2);
-          return '<div class="live-card" id="lc-' + t.replace(/[:.]/g, '_') + '">' +
-            '<div class="live-ticker">' + esc(q.ticker) + '</div>' +
-            '<div class="live-name">' + esc(q.name) + '</div>' +
-            '<div class="live-price">' + esc(sym + price) + '</div>' +
-            '<div class="live-change ' + (up ? 'up' : 'down') + '">' + esc(sign + q.change.toFixed(2) + ' (' + sign + q.changePercent.toFixed(2) + '%)') + '</div>' +
-            '</div>';
+          const f = formatQuote(q);
+          return '<li id="' + esc(rowId(t)) + '">' +
+            '<span class="lp-ticker">' + esc(q.ticker) + '</span>' +
+            '<span class="lp-price">' + esc(f.price) + '</span>' +
+            '<span class="lp-name">' + esc(q.name) + '</span>' +
+            '<span class="lp-change ' + (f.up ? 'up' : 'down') + '">' + esc(f.change) + '</span>' +
+            '</li>';
         }).join('');
       }
 
+      function renderTicker(keys) {
+        const items = keys.map(function (t) {
+          const f = formatQuote(quotes[t]);
+          return '<span>' + esc(quotes[t].ticker + ' ' + f.price + ' ' + f.change) + '</span><span class="ticker-sep" aria-hidden="true">★</span>';
+        }).join('');
+        track.innerHTML = items + '<span aria-hidden="true">' + items + '</span>';
+        track.classList.add('is-running');
+      }
+
+      function render() {
+        const keys = Object.keys(quotes).sort();
+        if (keys.length === 0) return;
+        renderList(keys);
+        renderTicker(keys);
+      }
+
       function flash(ticker) {
-        const el = document.getElementById('lc-' + ticker.replace(/[:.]/g, '_'));
+        const el = document.getElementById(rowId(ticker));
         if (!el) return;
         el.classList.add('flash');
-        setTimeout(() => el.classList.remove('flash'), 600);
+        setTimeout(function () { el.classList.remove('flash'); }, 600);
       }
 
       function connectSSE() {
         status.textContent = 'connecting...';
         const es = new EventSource('/v1/live');
-        es.onopen = function () { status.textContent = 'connected █'; };
+        es.onopen = function () { status.textContent = 'connected'; };
         es.onmessage = function (e) {
+          let data;
           try {
-            const data = JSON.parse(e.data);
-            data.forEach(function (q) {
-              quotes[q.ticker] = q;
-              flash(q.ticker);
-            });
-            renderGrid();
-            status.textContent = 'live █ ' + new Date().toLocaleTimeString();
-          } catch (err) { }
+            data = JSON.parse(e.data);
+          } catch (err) {
+            status.textContent = 'bad update';
+            return;
+          }
+          data.forEach(function (q) { quotes[q.ticker] = q; });
+          render();
+          data.forEach(function (q) { flash(q.ticker); });
+          status.textContent = new Date().toLocaleTimeString();
         };
         es.onerror = function () {
           status.textContent = 'reconnecting...';
@@ -924,24 +749,30 @@
       }
       connectSSE();
 
-      fetch('/healthz').then(r => r.json()).then(d => {
+      fetch('/healthz').then(function (r) { return r.json(); }).then(function (d) {
         if (d.version) {
           document.getElementById('api-version').textContent = d.version;
           document.getElementById('footer-version').textContent = 'google-finance-api v' + d.version;
         }
-      }).catch(() => {});
+      }).catch(function (err) {
+        document.getElementById('api-version').textContent = 'unknown';
+        document.getElementById('footer-version').textContent = 'Version check failed: ' + err.message;
+      });
 
       // Explorer
       const tabs = document.getElementById('explorer-tabs');
+      const form = document.getElementById('explorer-form');
       const urlInput = document.getElementById('explorer-url');
+      const runBtn = document.getElementById('explorer-run');
       const output = document.getElementById('explorer-output');
       const statusEl = document.getElementById('explorer-status');
 
       tabs.addEventListener('click', function (e) {
-        if (e.target.tagName !== 'BUTTON') return;
-        tabs.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-        e.target.classList.add('active');
-        urlInput.value = e.target.dataset.path;
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        tabs.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+        btn.setAttribute('aria-pressed', 'true');
+        urlInput.value = btn.dataset.path;
       });
 
       function syntaxHL(json) {
@@ -956,29 +787,39 @@
 
       async function runExplorer() {
         const path = urlInput.value.trim();
-        if (!path) return;
-        statusEl.textContent = 'GET ' + path + '...';
+        if (!path) {
+          statusEl.className = 'explorer-status is-error';
+          statusEl.textContent = 'Type a path first, for example /v1/quote/GOOGL:NASDAQ.';
+          return;
+        }
+        statusEl.className = 'explorer-status';
+        statusEl.textContent = 'GET ' + path + ' ...';
         output.textContent = '';
+        runBtn.disabled = true;
         const t0 = performance.now();
         try {
           const res = await fetch(path);
           const ms = Math.round(performance.now() - t0);
           const text = await res.text();
-          statusEl.textContent = res.status + ' ' + res.statusText + ' | ' + ms + 'ms | ' + text.length + ' bytes';
+          if (!res.ok) statusEl.className = 'explorer-status is-error';
+          statusEl.textContent = res.status + ' ' + res.statusText + ' in ' + ms + ' ms, ' + text.length + ' bytes';
           try {
-            const pretty = JSON.stringify(JSON.parse(text), null, 2);
-            output.innerHTML = syntaxHL(pretty);
-          } catch (e2) {
+            output.innerHTML = syntaxHL(JSON.stringify(JSON.parse(text), null, 2));
+          } catch (parseErr) {
             output.textContent = text;
           }
         } catch (err) {
-          statusEl.textContent = 'error: ' + err.message;
-          output.textContent = err.message;
+          statusEl.className = 'explorer-status is-error';
+          statusEl.textContent = 'The request did not reach the server: ' + err.message + '. Check the connection and run it again.';
+        } finally {
+          runBtn.disabled = false;
         }
       }
 
-      document.getElementById('explorer-run').addEventListener('click', runExplorer);
-      urlInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') runExplorer(); });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        runExplorer();
+      });
     })();
   </script>
 </body>

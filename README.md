@@ -10,7 +10,7 @@ API anahtarı gerektirmez. Tek bir HTTP isteği ile fiyat, şirket bilgisi, graf
 
 **https://finance.hermestech.uk**
 
-Hacker temalı terminal arayüzü ile canlı fiyat akışı, interaktif API explorer ve OpenAPI dokümantasyonu.
+2000'ler web portalı tarzındaki ana sayfa, canlı fiyat akışı, interaktif API explorer ve OpenAPI dokümantasyonu sunar.
 
 ## Kurulum
 
@@ -259,7 +259,7 @@ internal/api/handlers_sse.go      SSE canlı fiyat akışı
 internal/api/handlers_web.go      Base URL çözümleme ve doküman servisi
 internal/api/middleware.go        CORS, logging, recovery
 internal/models/                  Veri modelleri
-web/index.html                    Terminal temalı ana sayfa
+web/index.html                    Retro portal tarzı ana sayfa
 ```
 
 ## Lisans

@@ -10,7 +10,7 @@ No API key required. Fetches price quotes, company info, charts, news, financial
 
 **https://finance.hermestech.uk**
 
-Hacker-themed terminal UI with live price feed, interactive API explorer, and OpenAPI documentation.
+A landing page in the style of a 2000-era web portal, with a live price feed, an interactive API explorer, and OpenAPI documentation.
 
 ## Installation
 
@@ -280,7 +280,7 @@ internal/api/handlers_sse.go      SSE live price stream
 internal/api/handlers_web.go      Base URL resolution and document serving
 internal/api/middleware.go        CORS, logging, recovery
 internal/models/                  Data models
-web/index.html                    Terminal-themed landing page
+web/index.html                    Retro portal landing page
 ```
 
 ## License

@@ -13,6 +13,8 @@
 - Earnings events carry their announcement day (2027-01-05) instead of a fiscal quarter label
 - Ticker news returns every story Google Finance lists for the ticker instead of three, and crypto news comes from the same per-ticker list as other assets
 - Crypto chart points omit volume instead of reporting 0, and the 1D chart starts with the opening-minute bar
+- Redesigned the landing page as a 2000-era web portal: gray desktop, beige side columns, a scrolling live price ticker and a yellow explorer box; it loads no web font and fits screens down to 390px
+- The Content-Security-Policy no longer allows the font service the old landing page used
 - CI runs the test suite, fails on a file gofmt would change and on a cyclomatic complexity above 10
 - CI deletes leftover build artifacts and caches every day
 
@@ -23,8 +25,6 @@
 - Failed closes of upstream response bodies and /v1/full parts that fail to decode are logged
 - Pinned the golang Docker base image to its multi-arch index digest, so the image builds on arm64 hosts
 - Corrected the endpoint and RPC counts on the landing page
-- Raised the dim text color of the landing page to WCAG AA contrast and its functional text to at least 11px
-- The landing page no longer scrolls sideways on narrow screens
 
 ### Security
 - Sent Strict-Transport-Security on requests that arrive over HTTPS
