@@ -18,102 +18,58 @@ func Financials(raw json.RawMessage) ([]models.FinancialPeriod, error) {
 		return nil, nil
 	}
 
-	var periods []models.FinancialPeriod
-
-	quarterly := atSlice(root, 0)
-	for _, entry := range quarterly {
-		e, ok := entry.([]any)
-		if !ok || len(e) < 3 {
-			continue
-		}
-		year := int(atFloat(e, 0))
-		quarter := int(atFloat(e, 1))
-		data := atSlice(e, 2)
-		if data == nil {
-			continue
-		}
-		fp := decodeFinancialData(data, false)
-		fp.FiscalEnd = fmt.Sprintf("%d-Q%d", year, quarter)
-		periods = append(periods, fp)
-	}
-
-	annual := atSlice(root, 1)
-	for _, entry := range annual {
-		e, ok := entry.([]any)
-		if !ok || len(e) < 2 {
-			continue
-		}
-		year := int(atFloat(e, 0))
-		data := atSlice(e, 1)
-		if data == nil {
-			continue
-		}
-		fp := decodeFinancialData(data, true)
-		fp.FiscalEnd = fmt.Sprintf("%d", year)
-		periods = append(periods, fp)
-	}
-
-	return periods, nil
+	periods := decodePeriods(atSlice(root, 0), false)
+	return append(periods, decodePeriods(atSlice(root, 1), true)...), nil
 }
 
-func decodeFinancialData(d []any, isAnnual bool) models.FinancialPeriod {
-	fp := models.FinancialPeriod{
-		IsAnnual:        isAnnual,
-		Revenue:         atFloat(d, 0),
-		NetIncome:       atFloat(d, 1),
-		EPS:             atFloat(d, 2),
-		OperatingMargin: atFloat(d, 3),
-		OperatingIncome: atFloat(d, 4),
+// decodePeriods decodes quarterly entries [year, quarter, [data...]] or annual
+// entries [year, [data...]]. FiscalEnd is the period label: "2025-Q3" for a
+// quarter, "2025" for a year.
+func decodePeriods(entries []any, isAnnual bool) []models.FinancialPeriod {
+	dataIdx := 2
+	if isAnnual {
+		dataIdx = 1
 	}
 
-	if len(d) > 7 {
-		fp.EBITDA = atFloat(d, 7)
-	}
-	if len(d) > 8 {
-		fp.SharesOutstanding = atFloat(d, 8)
-	}
-	if len(d) > 9 {
-		fp.EPSDiluted = atFloat(d, 9)
-	}
-	if len(d) > 11 {
-		fp.RevenueGrowthYoY = atFloat(d, 11)
-	}
-	if len(d) > 16 {
-		fp.Currency = atString(d, 16)
-	}
-	if len(d) > 17 {
-		dateArr := atSlice(d, 17)
-		if len(dateArr) >= 3 {
-			y := int(atFloat(dateArr, 0))
-			m := int(atFloat(dateArr, 1))
-			dd := int(atFloat(dateArr, 2))
-			fp.FiscalEnd = fmt.Sprintf("%d-%02d-%02d", y, m, dd)
+	var periods []models.FinancialPeriod
+	for _, entry := range entries {
+		e, ok := entry.([]any)
+		data := atSlice(e, dataIdx)
+		if !ok || data == nil {
+			continue
 		}
+		fp := decodeFinancialData(data, isAnnual)
+		fp.FiscalEnd = fmt.Sprintf("%d", int(atFloat(e, 0)))
+		if !isAnnual {
+			fp.FiscalEnd += fmt.Sprintf("-Q%d", int(atFloat(e, 1)))
+		}
+		periods = append(periods, fp)
 	}
-	if len(d) > 18 {
-		fp.PERatio = atFloat(d, 18)
-	}
-	if len(d) > 19 {
-		fp.TotalAssets = atFloat(d, 19)
-	}
-	if len(d) > 20 {
-		fp.TotalLiabilities = atFloat(d, 20)
-	}
-	if len(d) > 21 {
-		fp.TotalEquity = atFloat(d, 21)
-	}
-	if len(d) > 24 {
-		fp.OperatingCashFlow = atFloat(d, 24)
-	}
-	if len(d) > 29 {
-		fp.ProfitMargin = atFloat(d, 29)
-	}
-	if len(d) > 32 {
-		fp.FreeCashFlow = atFloat(d, 32)
-	}
-	if len(d) > 34 {
-		fp.CapEx = atFloat(d, 34)
-	}
+	return periods
+}
 
-	return fp
+// decodeFinancialData maps one period's data array. The bounds-safe helpers
+// return the zero value for an index the array does not have.
+func decodeFinancialData(d []any, isAnnual bool) models.FinancialPeriod {
+	return models.FinancialPeriod{
+		IsAnnual:          isAnnual,
+		Revenue:           atFloat(d, 0),
+		NetIncome:         atFloat(d, 1),
+		EPS:               atFloat(d, 2),
+		OperatingMargin:   atFloat(d, 3),
+		OperatingIncome:   atFloat(d, 4),
+		EBITDA:            atFloat(d, 7),
+		SharesOutstanding: atFloat(d, 8),
+		EPSDiluted:        atFloat(d, 9),
+		RevenueGrowthYoY:  atFloat(d, 11),
+		Currency:          atString(d, 16),
+		PERatio:           atFloat(d, 18),
+		TotalAssets:       atFloat(d, 19),
+		TotalLiabilities:  atFloat(d, 20),
+		TotalEquity:       atFloat(d, 21),
+		OperatingCashFlow: atFloat(d, 24),
+		ProfitMargin:      atFloat(d, 29),
+		FreeCashFlow:      atFloat(d, 32),
+		CapEx:             atFloat(d, 34),
+	}
 }
