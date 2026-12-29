@@ -41,6 +41,35 @@ func TestMarketMoversReturnsGainers(t *testing.T) {
 	}
 }
 
+// The Google Finance home page numbers its mover lists 1 most active,
+// 2 gainers, 3 losers; /v1/market/movers defaults to most-active (docs.go).
+// The fake answers only the expected list number, so a swapped mapping gets
+// an empty payload and no movers.
+func TestMarketMoversSendsCategoryListNumber(t *testing.T) {
+	cases := map[string]string{
+		"":                     `[[1]]`,
+		"category=most-active": `[[1]]`,
+		"category=gainers":     `[[2]]`,
+		"category=losers":      `[[3]]`,
+		"category=unknown":     `[[1]]`,
+	}
+	for query, wantList := range cases {
+		h := useFakeGoogle(t, map[string]answerFunc{
+			"NATg1": func(p []any) string {
+				if len(p) == 3 && paramsEqual(p[:1], wantList) {
+					return "natg1-gainers.json"
+				}
+				return ""
+			},
+		})
+		var got []models.MarketMover
+		getJSON(t, h.getMarketMovers, "/v1/market/movers?"+query, &got)
+		if len(got) == 0 {
+			t.Errorf("%q: no movers, want NATg1 list %s", query, wantList)
+		}
+	}
+}
+
 // The earnings calendar page loads RmdyKd [2,0]. The first recorded event is
 // RPM International (RPM:NYSE) on 2027-01-05.
 func TestMarketEarningsReturnsCalendar(t *testing.T) {
