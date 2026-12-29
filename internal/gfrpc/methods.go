@@ -11,7 +11,7 @@ const (
 	MethodRelated        = "SICF5d"
 	MethodStockContext   = "mKsvE"
 	MethodMarketIndices  = "Xhdx2e"
-	MethodMarketMovers   = "YtbmEe"
+	MethodMarketMovers   = "NATg1"
 	MethodTrending       = "lvVhof"
 	MethodEarnings       = "JFUMjd"
 	MethodTopHeadline    = "QKZUzd"
@@ -61,8 +61,11 @@ func MarketIndicesRequest() RPCRequest {
 	return RPCRequest{ID: MethodMarketIndices, Params: []any{nil, 1}}
 }
 
-func MarketMoversRequest(categories []string, count, offset int) RPCRequest {
-	return RPCRequest{ID: MethodMarketMovers, Params: []any{categories, count, offset}}
+// MarketMoversRequest asks for the first count items of one mover list
+// (1 most active, 2 gainers, 3 losers). The RPC has no offset: a non-zero third
+// parameter adds a second copy of every item, so it stays 0.
+func MarketMoversRequest(category, count int) RPCRequest {
+	return RPCRequest{ID: MethodMarketMovers, Params: []any{[]int{category}, count, 0}}
 }
 
 func TrendingRequest() RPCRequest {

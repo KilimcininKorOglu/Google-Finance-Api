@@ -1,0 +1,42 @@
+package api
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/kilimcininkoroglu/google-finance-api/internal/models"
+)
+
+// The Google Finance home page asks for movers with NATg1
+// [[categories], count, 0]; category 2 is the daily gainers list. The fixture
+// is a recorded gainers payload: NGL:NYSE, IONQ:NYSE, MRNA:NASDAQ.
+func TestMarketMoversReturnsGainers(t *testing.T) {
+	h := useFakeGoogle(t, map[string]answerFunc{
+		"NATg1": func(p []any) string {
+			if len(p) == 3 && paramsEqual(p[:1], `[[2]]`) && paramsEqual(p[2:], `[0]`) {
+				return "natg1-gainers.json"
+			}
+			return ""
+		},
+	})
+
+	tests := []struct {
+		query string
+		want  []string
+	}{
+		{"category=gainers&count=2", []string{"NGL:NYSE", "IONQ:NYSE"}},
+		{"category=gainers&count=2&offset=1", []string{"IONQ:NYSE", "MRNA:NASDAQ"}},
+		{"category=gainers&count=5&offset=2", []string{"MRNA:NASDAQ"}},
+	}
+	for _, tt := range tests {
+		var got []models.MarketMover
+		getJSON(t, h.getMarketMovers, "/v1/market/movers?"+tt.query, &got)
+		var tickers []string
+		for _, m := range got {
+			tickers = append(tickers, m.Ticker)
+		}
+		if strings.Join(tickers, ",") != strings.Join(tt.want, ",") {
+			t.Errorf("%s: got %v, want %v", tt.query, tickers, tt.want)
+		}
+	}
+}

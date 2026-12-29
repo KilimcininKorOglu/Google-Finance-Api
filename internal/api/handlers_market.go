@@ -7,6 +7,7 @@ import (
 
 	"github.com/kilimcininkoroglu/google-finance-api/internal/decode"
 	"github.com/kilimcininkoroglu/google-finance-api/internal/gfrpc"
+	"github.com/kilimcininkoroglu/google-finance-api/internal/models"
 )
 
 func (h *handlers) getMarketIndices(w http.ResponseWriter, r *http.Request) {
@@ -33,14 +34,19 @@ func (h *handlers) getMarketIndices(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, indices)
 }
 
-var moverCategories = map[string]bool{"most-active": true, "gainers": true, "losers": true}
+// moverCategories maps the public category names to the NATg1 list numbers.
+var moverCategories = map[string]int{"most-active": 1, "gainers": 2, "losers": 3}
+
+// maxMoverItems caps the number of items asked from upstream. The RPC has no
+// offset, so a page is cut from the first offset+count items.
+const maxMoverItems = 100
 
 // moversQuery reads the category, count and offset parameters of
 // /v1/market/movers. Every invalid value falls back to its default
 // (most-active, 10, 0), so the endpoint never rejects a request.
 func moversQuery(q url.Values) (string, int, int) {
 	category := q.Get("category")
-	if !moverCategories[category] {
+	if _, ok := moverCategories[category]; !ok {
 		category = "most-active"
 	}
 
@@ -60,8 +66,12 @@ func moversQuery(q url.Values) (string, int, int) {
 func (h *handlers) getMarketMovers(w http.ResponseWriter, r *http.Request) {
 	category, count, offset := moversQuery(r.URL.Query())
 
+	fetch := maxMoverItems
+	if offset < maxMoverItems-count {
+		fetch = offset + count
+	}
 	results, err := h.client.FetchMarket(r.Context(), []gfrpc.RPCRequest{
-		gfrpc.MarketMoversRequest([]string{category}, count, offset),
+		gfrpc.MarketMoversRequest(moverCategories[category], fetch),
 	})
 	if err != nil {
 		writeError(w, http.StatusBadGateway, err.Error())
@@ -80,7 +90,19 @@ func (h *handlers) getMarketMovers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(w, http.StatusOK, movers)
+	writeJSON(w, http.StatusOK, pageMovers(movers, count, offset))
+}
+
+// pageMovers returns the count movers that start at offset.
+func pageMovers(movers []models.MarketMover, count, offset int) []models.MarketMover {
+	if offset >= len(movers) {
+		return []models.MarketMover{}
+	}
+	end := len(movers)
+	if count < end-offset {
+		end = offset + count
+	}
+	return movers[offset:end]
 }
 
 func (h *handlers) getTrending(w http.ResponseWriter, r *http.Request) {

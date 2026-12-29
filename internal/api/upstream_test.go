@@ -1,0 +1,126 @@
+package api
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/kilimcininkoroglu/google-finance-api/internal/gfrpc"
+)
+
+// answerFunc returns the testdata fixture that Google sends for the given
+// request parameters, or "" when Google sends an empty payload.
+type answerFunc func(params []any) string
+
+// fakeGoogle stands in for the batchexecute endpoint. Like the real one, it
+// answers an RPC it does not know, or known RPC with the wrong parameters,
+// with an empty payload. The fixtures are real recorded payloads.
+type fakeGoogle struct {
+	answers map[string]answerFunc
+}
+
+func (f *fakeGoogle) RoundTrip(r *http.Request) (*http.Response, error) {
+	entries, err := readBatch(r)
+	if err != nil {
+		return nil, err
+	}
+
+	var rows []any
+	for _, e := range entries {
+		payload, err := f.payload(e)
+		if err != nil {
+			return nil, err
+		}
+		rows = append(rows, []any{"wrb.fr", e.id, payload, nil, nil, nil, "generic"})
+	}
+	line, err := json.Marshal(rows)
+	if err != nil {
+		return nil, err
+	}
+	body := fmt.Sprintf(")]}'\n\n%x\n%s\n", len(line), line)
+	return &http.Response{StatusCode: http.StatusOK, Header: http.Header{},
+		Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
+}
+
+func (f *fakeGoogle) payload(e batchEntry) (string, error) {
+	answer, ok := f.answers[e.id]
+	if !ok {
+		return "", nil
+	}
+	name := answer(e.params)
+	if name == "" {
+		return "", nil
+	}
+	data, err := os.ReadFile(filepath.Join("testdata", name))
+	return string(data), err
+}
+
+type batchEntry struct {
+	id     string
+	params []any
+}
+
+// readBatch decodes the f.req form field: [[[id, paramsJSON, null, tag], ...]].
+func readBatch(r *http.Request) ([]batchEntry, error) {
+	raw, err := io.ReadAll(r.Body)
+	if err != nil {
+		return nil, err
+	}
+	form, err := url.ParseQuery(string(raw))
+	if err != nil {
+		return nil, err
+	}
+	var outer [][][]any
+	if err := json.Unmarshal([]byte(form.Get("f.req")), &outer); err != nil {
+		return nil, err
+	}
+	if len(outer) == 0 {
+		return nil, fmt.Errorf("empty f.req")
+	}
+	var entries []batchEntry
+	for _, e := range outer[0] {
+		id, _ := e[0].(string)
+		paramsJSON, _ := e[1].(string)
+		var params []any
+		if err := json.Unmarshal([]byte(paramsJSON), &params); err != nil {
+			return nil, fmt.Errorf("params of %s: %w", id, err)
+		}
+		entries = append(entries, batchEntry{id: id, params: params})
+	}
+	return entries, nil
+}
+
+// useFakeGoogle routes every gfrpc.Client request to a fakeGoogle. The client
+// has no transport of its own, so it uses http.DefaultTransport.
+func useFakeGoogle(t *testing.T, answers map[string]answerFunc) *handlers {
+	t.Helper()
+	prev := http.DefaultTransport
+	http.DefaultTransport = &fakeGoogle{answers: answers}
+	t.Cleanup(func() { http.DefaultTransport = prev })
+	return &handlers{client: gfrpc.NewClient()}
+}
+
+// paramsEqual compares decoded request parameters with a JSON literal.
+func paramsEqual(params []any, want string) bool {
+	got, err := json.Marshal(params)
+	return err == nil && string(got) == want
+}
+
+func getJSON(t *testing.T, handler http.HandlerFunc, target string, out any) {
+	t.Helper()
+	w := httptest.NewRecorder()
+	handler(w, httptest.NewRequest(http.MethodGet, target, nil))
+	if w.Code != http.StatusOK {
+		t.Fatalf("%s: status %d, body %s", target, w.Code, w.Body.String())
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), out); err != nil {
+		t.Fatalf("%s: decode %q: %v", target, w.Body.String(), err)
+	}
+}
