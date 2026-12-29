@@ -13,12 +13,12 @@
   <link rel="alternate" type="text/markdown" href="/index.html.md" title="Markdown version">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Google Finance API — Free Real-Time Market Data">
-  <meta property="og:description" content="Unofficial REST API wrapping Google Finance. 16 endpoints, SSE live streaming, zero API key. Open source.">
+  <meta property="og:description" content="Unofficial REST API wrapping Google Finance. 22 endpoints, SSE live streaming, zero API key. Open source.">
   <meta property="og:url" content="https://finance.hermestech.uk">
   <meta property="og:site_name" content="Google Finance API">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Google Finance API — Free Real-Time Market Data">
-  <meta name="twitter:description" content="Unofficial REST API wrapping Google Finance. 16 endpoints, SSE live streaming, zero API key.">
+  <meta name="twitter:description" content="Unofficial REST API wrapping Google Finance. 22 endpoints, SSE live streaming, zero API key.">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -617,11 +617,11 @@
       </div>
       <div class="stat-row">
         <div class="stat-box">
-          <div class="stat-val">17</div>
+          <div class="stat-val">22</div>
           <div class="stat-label">ENDPOINTS</div>
         </div>
         <div class="stat-box">
-          <div class="stat-val">14</div>
+          <div class="stat-val">17</div>
           <div class="stat-label">RPC METHODS</div>
         </div>
       </div>
@@ -695,6 +695,24 @@
           </tr>
           <tr>
             <td class="method">GET</td>
+            <td class="ep-path">/v1/congress/{ticker}</td>
+            <td class="ep-desc">Trades disclosed by members of Congress</td>
+            <td><span class="tag">TICKER</span></td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
+            <td class="ep-path">/v1/transcript/{ticker}</td>
+            <td class="ep-desc">Latest earnings call transcript</td>
+            <td><span class="tag">TICKER</span></td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
+            <td class="ep-path">/v1/summary/{ticker}</td>
+            <td class="ep-desc">AI-generated bullish and bearish outlook</td>
+            <td><span class="tag">TICKER</span></td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
             <td class="ep-path">/v1/full/{ticker}</td>
             <td class="ep-desc">Combined: quote+company+chart+news</td>
             <td><span class="tag">TICKER</span></td>
@@ -727,6 +745,12 @@
             <td class="method">GET</td>
             <td class="ep-path">/v1/market/headlines</td>
             <td class="ep-desc">Top finance headline</td>
+            <td><span class="tag tag-market">MARKET</span></td>
+          </tr>
+          <tr>
+            <td class="method">GET</td>
+            <td class="ep-path">/v1/market/sectors</td>
+            <td class="ep-desc">US equity sector indices</td>
             <td><span class="tag tag-market">MARKET</span></td>
           </tr>
           <tr>

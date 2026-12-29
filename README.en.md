@@ -69,10 +69,19 @@ GET /v1/related/{ticker}
 GET /v1/classification/{ticker}
 GET /v1/analyst/{ticker}
 GET /v1/context/{ticker}
+GET /v1/congress/{ticker}
+GET /v1/transcript/{ticker}
+GET /v1/summary/{ticker}
 GET /v1/full/{ticker}?range=1M
 ```
 
 `/v1/classification` returns descriptive labels (e.g. Most active, Stock, US listed security). `/v1/analyst` returns curated news and analysis articles. `/v1/context` returns the same instrument listed across different exchanges.
+
+`/v1/congress` returns the latest trades (up to 10) that members of the US Congress disclosed for the stock: member, chamber, party, trade type, amount range, and the trade and disclosure dates. `/v1/transcript` returns the transcript of the latest earnings call. Each passage has its start and end second, speaker, role, and company.
+
+`/v1/summary` returns the summary that Google generates with AI, with its bullish and bearish points. The `disclaimer` field of the response says that AI generated the text and that it may include mistakes.
+
+Google supplies these three mostly for US stocks. When it has no data, `/v1/transcript` and `/v1/summary` return 404 and `/v1/congress` returns `null`.
 
 ### Market
 
@@ -82,7 +91,10 @@ GET /v1/market/movers?category=most-active&count=10&offset=0
 GET /v1/market/trending
 GET /v1/market/earnings
 GET /v1/market/headlines
+GET /v1/market/sectors
 ```
+
+`/v1/market/earnings` returns upcoming earnings announcements with their day (`2027-01-05`). `/v1/market/sectors` returns the US equity sector indices (Technology, Energy, Health care, and others).
 
 ### Live Data
 
@@ -201,10 +213,39 @@ curl https://finance.hermestech.uk/v1/quote/BTC-USD
 }
 ```
 
+Earnings call transcript:
+
+```bash
+curl https://finance.hermestech.uk/v1/transcript/GOOGL:NASDAQ
+```
+
+```json
+{
+  "ticker": "GOOGL",
+  "exchange": "NASDAQ",
+  "year": 2026,
+  "quarter": 3,
+  "segments": [
+    {
+      "start": 0.02,
+      "end": 30.32,
+      "speaker": "Operator",
+      "text": "Welcome, everyone. Thank you for standing by for the Alphabet Third Quarter 2026 earnings conference call..."
+    }
+  ]
+}
+```
+
 Market indices:
 
 ```bash
 curl https://finance.hermestech.uk/v1/market/indices
+```
+
+Sector indices:
+
+```bash
+curl https://finance.hermestech.uk/v1/market/sectors
 ```
 
 ## Chart Ranges
@@ -223,22 +264,23 @@ curl https://finance.hermestech.uk/v1/market/indices
 ## Project Structure
 
 ```
-cmd/server/main.go              Entry point, graceful shutdown
-internal/gfrpc/client.go        Google Finance RPC client
-internal/gfrpc/codec.go         batchexecute request/response codec
-internal/gfrpc/tuple.go         Ticker tuple conversion
-internal/gfrpc/methods.go       RPC method definitions
-internal/decode/                Positional array decoders
-internal/api/server.go          Route registration (driven by the endpoint catalog)
-internal/api/docs.go            Endpoint catalog; llms.txt, index.html.md, sitemap.xml, robots.txt renderers
-internal/api/openapi.go         OpenAPI 3.1 specification renderer
-internal/api/handlers.go        Ticker-based handlers
-internal/api/handlers_market.go Market endpoint handlers
-internal/api/handlers_sse.go    SSE live price stream
-internal/api/handlers_web.go    Base URL resolution and document serving
-internal/api/middleware.go      CORS, logging, recovery
-internal/models/                Data models
-web/index.html                  Terminal-themed landing page
+cmd/server/main.go                Entry point, graceful shutdown
+internal/gfrpc/client.go          Google Finance RPC client
+internal/gfrpc/codec.go           batchexecute request/response codec
+internal/gfrpc/tuple.go           Ticker tuple conversion
+internal/gfrpc/methods.go         RPC method definitions
+internal/decode/                  Positional array decoders
+internal/api/server.go            Route registration (driven by the endpoint catalog)
+internal/api/docs.go              Endpoint catalog; llms.txt, index.html.md, sitemap.xml, robots.txt renderers
+internal/api/openapi.go           OpenAPI 3.1 specification renderer
+internal/api/handlers.go          Ticker-based handlers
+internal/api/handlers_research.go Congress, transcript and summary handlers
+internal/api/handlers_market.go   Market endpoint handlers
+internal/api/handlers_sse.go      SSE live price stream
+internal/api/handlers_web.go      Base URL resolution and document serving
+internal/api/middleware.go        CORS, logging, recovery
+internal/models/                  Data models
+web/index.html                    Terminal-themed landing page
 ```
 
 ## License
