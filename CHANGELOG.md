@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.2.0] - 2026-12-29
 
 ### Added
 - /v1/transcript/{ticker}: timed transcript of the latest earnings call, with speaker, role and company per passage
