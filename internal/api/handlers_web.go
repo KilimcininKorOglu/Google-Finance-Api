@@ -118,7 +118,12 @@ func generatedHandler(contentType, cacheControl string, render func(baseURL stri
 // webHandler serves the landing page, substituting the canonical base URL into
 // the canonical, Open Graph and JSON-LD tags.
 func webHandler(content fs.FS) http.HandlerFunc {
-	raw, _ := fs.ReadFile(content, "index.html")
+	raw, err := fs.ReadFile(content, "index.html")
+	if err != nil {
+		return func(w http.ResponseWriter, r *http.Request) {
+			writeError(w, http.StatusNotFound, "not found")
+		}
+	}
 	envBase := os.Getenv("BASE_URL")
 
 	return func(w http.ResponseWriter, r *http.Request) {
