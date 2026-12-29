@@ -23,6 +23,8 @@
 - Failed closes of upstream response bodies and /v1/full parts that fail to decode are logged
 - Pinned the golang Docker base image to its multi-arch index digest, so the image builds on arm64 hosts
 - Corrected the endpoint and RPC counts on the landing page
+- Raised the dim text color of the landing page to WCAG AA contrast and its functional text to at least 11px
+- The landing page no longer scrolls sideways on narrow screens
 
 ### Security
 - Sent Strict-Transport-Security on requests that arrive over HTTPS
