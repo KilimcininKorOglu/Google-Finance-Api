@@ -5,7 +5,7 @@ const (
 	MethodCompany        = "JL8oKc"
 	MethodClassification = "uwlMvd"
 	MethodFinancials     = "Pr8h2e"
-	MethodChart          = "AiCwsd"
+	MethodChart          = "c2u4wc"
 	MethodNews           = "nBEQBc"
 	MethodAnalyst        = "o6pODe"
 	MethodRelated        = "SICF5d"
