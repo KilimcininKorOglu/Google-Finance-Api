@@ -21,12 +21,15 @@ type answerFunc func(params []any) string
 
 // fakeGoogle stands in for the batchexecute endpoint. Like the real one, it
 // answers an RPC it does not know, or known RPC with the wrong parameters,
-// with an empty payload. The fixtures are real recorded payloads.
+// with an empty payload. The fixtures keep the layout of recorded payloads;
+// long lists are cut and the names of people are replaced with made-up ones.
 type fakeGoogle struct {
 	answers map[string]answerFunc
+	calls   int
 }
 
 func (f *fakeGoogle) RoundTrip(r *http.Request) (*http.Response, error) {
+	f.calls++
 	entries, err := readBatch(r)
 	if err != nil {
 		return nil, err
@@ -86,8 +89,14 @@ func readBatch(r *http.Request) ([]batchEntry, error) {
 	}
 	var entries []batchEntry
 	for _, e := range outer[0] {
-		id, _ := e[0].(string)
-		paramsJSON, _ := e[1].(string)
+		if len(e) < 2 {
+			return nil, fmt.Errorf("short f.req entry %v", e)
+		}
+		id, idOK := e[0].(string)
+		paramsJSON, paramsOK := e[1].(string)
+		if !idOK || !paramsOK {
+			return nil, fmt.Errorf("f.req entry %v: id and params must be strings", e)
+		}
 		var params []any
 		if err := json.Unmarshal([]byte(paramsJSON), &params); err != nil {
 			return nil, fmt.Errorf("params of %s: %w", id, err)
@@ -101,10 +110,19 @@ func readBatch(r *http.Request) ([]batchEntry, error) {
 // has no transport of its own, so it uses http.DefaultTransport.
 func useFakeGoogle(t *testing.T, answers map[string]answerFunc) *handlers {
 	t.Helper()
+	h, _ := useCountingGoogle(t, answers)
+	return h
+}
+
+// useCountingGoogle is useFakeGoogle that also returns the fake, so a test can
+// read how many requests reached Google.
+func useCountingGoogle(t *testing.T, answers map[string]answerFunc) (*handlers, *fakeGoogle) {
+	t.Helper()
+	fake := &fakeGoogle{answers: answers}
 	prev := http.DefaultTransport
-	http.DefaultTransport = &fakeGoogle{answers: answers}
+	http.DefaultTransport = fake
 	t.Cleanup(func() { http.DefaultTransport = prev })
-	return &handlers{client: gfrpc.NewClient()}
+	return &handlers{client: gfrpc.NewClient()}, fake
 }
 
 // paramsEqual compares decoded request parameters with a JSON literal.
@@ -126,10 +144,16 @@ func getJSON(t *testing.T, handler http.HandlerFunc, target string, out any) {
 	getJSONRequest(t, handler, httptest.NewRequest(http.MethodGet, target, nil), out)
 }
 
-func getJSONRequest(t *testing.T, handler http.HandlerFunc, r *http.Request, out any) {
-	t.Helper()
+// serve runs handler on r and returns the recorded response.
+func serve(handler http.HandlerFunc, r *http.Request) *httptest.ResponseRecorder {
 	w := httptest.NewRecorder()
 	handler(w, r)
+	return w
+}
+
+func getJSONRequest(t *testing.T, handler http.HandlerFunc, r *http.Request, out any) {
+	t.Helper()
+	w := serve(handler, r)
 	if w.Code != http.StatusOK {
 		t.Fatalf("%s: status %d, body %s", r.URL, w.Code, w.Body.String())
 	}
