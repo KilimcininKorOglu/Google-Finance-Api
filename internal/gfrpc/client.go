@@ -41,7 +41,11 @@ func (c *Client) Execute(ctx context.Context, sourcePath string, requests []RPCR
 	reqURL := fmt.Sprintf("%s?rpcids=%s&source-path=%s&hl=en&gl=us&rt=c",
 		batchExecuteURL, strings.Join(rpcIDs, ","), url.QueryEscape(sourcePath))
 
-	body := BuildBody(requests)
+	body, err := BuildBody(requests)
+	if err != nil {
+		log.Printf("gfrpc: build body error: %v", err)
+		return nil, fmt.Errorf("upstream service unavailable")
+	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, reqURL, strings.NewReader(body))
 	if err != nil {

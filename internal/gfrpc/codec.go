@@ -18,14 +18,20 @@ type RPCResult struct {
 	Data json.RawMessage
 }
 
-func BuildBody(requests []RPCRequest) string {
+func BuildBody(requests []RPCRequest) (string, error) {
 	arr := make([][]any, len(requests))
 	for i, r := range requests {
-		paramJSON, _ := json.Marshal(r.Params)
+		paramJSON, err := json.Marshal(r.Params)
+		if err != nil {
+			return "", fmt.Errorf("encode params of %s: %w", r.ID, err)
+		}
 		arr[i] = []any{r.ID, string(paramJSON), nil, fmt.Sprintf("%d", i+1)}
 	}
-	outer, _ := json.Marshal([]any{arr})
-	return "f.req=" + url.QueryEscape(string(outer))
+	outer, err := json.Marshal([]any{arr})
+	if err != nil {
+		return "", fmt.Errorf("encode body: %w", err)
+	}
+	return "f.req=" + url.QueryEscape(string(outer)), nil
 }
 
 var hexLinePattern = regexp.MustCompile(`^[0-9a-fA-F]+$`)
