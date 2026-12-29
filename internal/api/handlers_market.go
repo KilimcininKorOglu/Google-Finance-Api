@@ -2,6 +2,7 @@ package api
 
 import (
 	"net/http"
+	"net/url"
 	"strconv"
 
 	"github.com/kilimcininkoroglu/google-finance-api/internal/decode"
@@ -32,26 +33,32 @@ func (h *handlers) getMarketIndices(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, indices)
 }
 
-func (h *handlers) getMarketMovers(w http.ResponseWriter, r *http.Request) {
-	category := r.URL.Query().Get("category")
-	validCategories := map[string]bool{"most-active": true, "gainers": true, "losers": true}
-	if !validCategories[category] {
+var moverCategories = map[string]bool{"most-active": true, "gainers": true, "losers": true}
+
+// moversQuery reads the category, count and offset parameters of
+// /v1/market/movers. Every invalid value falls back to its default
+// (most-active, 10, 0), so the endpoint never rejects a request.
+func moversQuery(q url.Values) (string, int, int) {
+	category := q.Get("category")
+	if !moverCategories[category] {
 		category = "most-active"
 	}
 
 	count := 10
-	if c := r.URL.Query().Get("count"); c != "" {
-		if parsed, err := strconv.Atoi(c); err == nil && parsed > 0 && parsed <= 100 {
-			count = parsed
-		}
+	if parsed, err := strconv.Atoi(q.Get("count")); err == nil && parsed > 0 && parsed <= 100 {
+		count = parsed
 	}
 
 	offset := 0
-	if o := r.URL.Query().Get("offset"); o != "" {
-		if parsed, err := strconv.Atoi(o); err == nil && parsed >= 0 {
-			offset = parsed
-		}
+	if parsed, err := strconv.Atoi(q.Get("offset")); err == nil && parsed >= 0 {
+		offset = parsed
 	}
+
+	return category, count, offset
+}
+
+func (h *handlers) getMarketMovers(w http.ResponseWriter, r *http.Request) {
+	category, count, offset := moversQuery(r.URL.Query())
 
 	results, err := h.client.FetchMarket(r.Context(), []gfrpc.RPCRequest{
 		gfrpc.MarketMoversRequest([]string{category}, count, offset),
