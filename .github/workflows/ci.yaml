@@ -27,6 +27,11 @@ jobs:
       - name: Vet
         run: go vet ./...
 
+      - name: Cyclomatic complexity
+        run: |
+          go install github.com/fzipp/gocyclo/cmd/gocyclo@v0.6.0
+          gocyclo -over 10 .
+
   docker:
     runs-on: ubuntu-latest
     needs: build
