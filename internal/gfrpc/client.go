@@ -62,7 +62,11 @@ func (c *Client) Execute(ctx context.Context, sourcePath string, requests []RPCR
 		log.Printf("gfrpc: execute error: %v", err)
 		return nil, fmt.Errorf("upstream service unavailable")
 	}
-	defer func() { _ = resp.Body.Close() }()
+	defer func() {
+		if err := resp.Body.Close(); err != nil {
+			log.Printf("gfrpc: close body error: %v", err)
+		}
+	}()
 
 	if resp.StatusCode != http.StatusOK {
 		log.Printf("gfrpc: unexpected status %d for %s", resp.StatusCode, sourcePath)
