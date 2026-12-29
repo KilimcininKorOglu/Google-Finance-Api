@@ -1,5 +1,32 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- /v1/transcript/{ticker}: timed transcript of the latest earnings call, with speaker, role and company per passage
+- /v1/congress/{ticker}: latest stock trades that members of the US Congress disclosed for the ticker (up to 10)
+- /v1/summary/{ticker}: AI-generated outlook with bullish and bearish points and a disclaimer that AI wrote it
+- /v1/market/sectors: US equity sector indices
+
+### Changed
+- Moved quotes, company profiles, charts, news and market indices to the RPCs of the redesigned Google Finance site
+- Earnings events carry their announcement day (2027-01-05) instead of a fiscal quarter label
+- Ticker news returns every story Google Finance lists for the ticker instead of three, and crypto news comes from the same per-ticker list as other assets
+- Crypto chart points omit volume instead of reporting 0, and the 1D chart starts with the opening-minute bar
+- CI runs the test suite, fails on a file gofmt would change and on a cyclomatic complexity above 10
+- CI deletes leftover build artifacts and caches every day
+
+### Fixed
+- /v1/market/movers, /v1/market/earnings and /v1/market/headlines returned null after Google retired their RPCs
+- The landing page returns 404 instead of an empty page when it cannot be read
+- A request whose body cannot be encoded stops before it reaches Google
+- Failed closes of upstream response bodies and /v1/full parts that fail to decode are logged
+- Pinned the golang Docker base image to its multi-arch index digest, so the image builds on arm64 hosts
+- Corrected the endpoint and RPC counts on the landing page
+
+### Security
+- Sent Strict-Transport-Security on requests that arrive over HTTPS
+
 ## [1.1.4] - 2026-08-09
 
 ### Added
