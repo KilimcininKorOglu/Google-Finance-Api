@@ -50,32 +50,39 @@ func ParseResponse(raw string) ([]RPCResult, error) {
 		}
 
 		for _, entry := range entries {
-			var row []json.RawMessage
-			if err := json.Unmarshal(entry, &row); err != nil || len(row) < 3 {
-				continue
+			if result, ok := parseEntry(entry); ok {
+				results = append(results, result)
 			}
-
-			var marker string
-			if err := json.Unmarshal(row[0], &marker); err != nil || marker != "wrb.fr" {
-				continue
-			}
-
-			var rpcID string
-			if err := json.Unmarshal(row[1], &rpcID); err != nil {
-				continue
-			}
-
-			var dataStr string
-			if err := json.Unmarshal(row[2], &dataStr); err != nil {
-				results = append(results, RPCResult{ID: rpcID, Data: row[2]})
-				continue
-			}
-
-			results = append(results, RPCResult{ID: rpcID, Data: json.RawMessage(dataStr)})
 		}
 
 		i++
 	}
 
 	return results, nil
+}
+
+// parseEntry decodes one "wrb.fr" row into an RPC result. It reports false for
+// every other row type. The payload is usually a JSON-encoded string and is
+// then decoded a second time; any other payload is kept as is.
+func parseEntry(entry json.RawMessage) (RPCResult, bool) {
+	var row []json.RawMessage
+	if err := json.Unmarshal(entry, &row); err != nil || len(row) < 3 {
+		return RPCResult{}, false
+	}
+
+	var marker string
+	if err := json.Unmarshal(row[0], &marker); err != nil || marker != "wrb.fr" {
+		return RPCResult{}, false
+	}
+
+	var rpcID string
+	if err := json.Unmarshal(row[1], &rpcID); err != nil {
+		return RPCResult{}, false
+	}
+
+	var dataStr string
+	if err := json.Unmarshal(row[2], &dataStr); err != nil {
+		return RPCResult{ID: rpcID, Data: row[2]}, true
+	}
+	return RPCResult{ID: rpcID, Data: json.RawMessage(dataStr)}, true
 }
