@@ -145,6 +145,21 @@ type TranscriptSegment struct {
 	Text    string  `json:"text"`
 }
 
+// Summary is the AI-generated outlook of a ticker that Google Finance shows
+// as "Perspectives from across the web".
+type Summary struct {
+	Summary    string         `json:"summary"`
+	Bullish    []SummaryPoint `json:"bullish,omitempty"`
+	Bearish    []SummaryPoint `json:"bearish,omitempty"`
+	Disclaimer string         `json:"disclaimer"`
+}
+
+// SummaryPoint is one argument of the bullish or the bearish view.
+type SummaryPoint struct {
+	Title string `json:"title"`
+	Text  string `json:"text"`
+}
+
 // CongressTrade is one stock trade that a member of the US Congress disclosed.
 type CongressTrade struct {
 	Member          string `json:"member"`

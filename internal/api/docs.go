@@ -28,7 +28,7 @@ type apiEndpoint struct {
 var groupOrder = []string{"Ticker", "Market", "Live", "System"}
 
 var groupDescriptions = map[string]string{
-	"Ticker": "Per-instrument data: quotes, company profile, charts, news and financials",
+	"Ticker": "Per-instrument data: quotes, company profile, charts, news, financials, earnings call transcripts, congressional trades and AI summaries",
 	"Market": "Market-wide data: indices, movers, trending stocks, earnings, headlines and sectors",
 	"Live":   "Real-time price feed backed by a shared upstream poller",
 	"System": "Service health",
@@ -184,6 +184,17 @@ func apiEndpoints(h *handlers, version string) []apiEndpoint {
 			Response:    jsonResponse("Earnings call transcript", schemaRef("Transcript")),
 			Errors:      tickerErrors,
 			Handler:     h.getTranscript,
+		},
+		{
+			Path: "/v1/summary/{ticker}", Group: "Ticker", Name: "Summary",
+			Title:       "Get AI summary",
+			Desc:        "AI-generated outlook with bullish and bearish points; Google generates it and it may include mistakes",
+			Example:     "/v1/summary/GOOGL:NASDAQ",
+			OperationID: "getSummary",
+			Params:      []obj{tickerParam},
+			Response:    jsonResponse("AI-generated summary", schemaRef("Summary")),
+			Errors:      tickerErrors,
+			Handler:     h.getSummary,
 		},
 		{
 			Path: "/v1/full/{ticker}", Group: "Ticker", Name: "Full",

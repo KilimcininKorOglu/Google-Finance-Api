@@ -240,6 +240,16 @@ func openAPISchemas() obj {
 			prop("company", "string"),
 			prop("text", "string"),
 		)},
+		{"Summary", schemaObject(
+			prop("summary", "string"),
+			propArray("bullish", "SummaryPoint"),
+			propArray("bearish", "SummaryPoint"),
+			prop("disclaimer", "string"),
+		)},
+		{"SummaryPoint", schemaObject(
+			prop("title", "string"),
+			prop("text", "string"),
+		)},
 		{"CongressTrade", schemaObject(
 			prop("member", "string"),
 			prop("chamber", "string"),

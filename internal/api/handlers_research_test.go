@@ -16,6 +16,7 @@ func TestResearchEndpointsRejectBadTickers(t *testing.T) {
 	endpoints := map[string]http.HandlerFunc{
 		"congress":   h.getCongress,
 		"transcript": h.getTranscript,
+		"summary":    h.getSummary,
 	}
 	bad := []string{
 		"",
@@ -115,5 +116,40 @@ func TestTranscriptWithoutSegmentsIsNotFound(t *testing.T) {
 		if w.Code != http.StatusNotFound {
 			t.Errorf("%s: status %d, body %s, want 404", ticker, w.Code, w.Body.String())
 		}
+	}
+}
+
+// The Google Finance quote page loads "Perspectives from across the web" with
+// Ax3cwd [tuple] and shows data[0][2] as "Bullish view" and data[0][3] as
+// "Bearish view". Google writes the text with AI, so every response must say so.
+func TestSummaryReturnsBullishAndBearishViews(t *testing.T) {
+	h := useFakeGoogle(t, map[string]answerFunc{
+		"Ax3cwd": func(p []any) string {
+			if paramsEqual(p, `[[null,["GOOGL","NASDAQ"]]]`) {
+				return "ax3cwd-summary.json"
+			}
+			return ""
+		},
+	})
+
+	var got models.Summary
+	getJSONRequest(t, h.getSummary, newTickerRequest("/v1/summary/GOOGL:NASDAQ", "GOOGL:NASDAQ"), &got)
+	if !strings.HasPrefix(got.Summary, "Alphabet consolidated near $290") ||
+		len(got.Bullish) != 1 || got.Bullish[0].Title != "Surging Google Cloud Growth and Backlog" ||
+		len(got.Bearish) != 1 || got.Bearish[0].Title != "Massive AI Capex Dragging Free Cash Flow" ||
+		!strings.Contains(got.Disclaimer, "AI content may include mistakes") {
+		t.Errorf("summary %+v, want the recorded text, one point per view and the AI disclaimer", got)
+	}
+}
+
+// Google answers Ax3cwd with [] for an asset without a summary (recorded for
+// BTC-USD), which is 404.
+func TestSummaryWithoutTextIsNotFound(t *testing.T) {
+	h := useFakeGoogle(t, map[string]answerFunc{
+		"Ax3cwd": func([]any) string { return "empty-list.json" },
+	})
+	w := serve(h.getSummary, newTickerRequest("/v1/summary/BTC-USD", "BTC-USD"))
+	if w.Code != http.StatusNotFound {
+		t.Errorf("status %d, body %s, want 404", w.Code, w.Body.String())
 	}
 }

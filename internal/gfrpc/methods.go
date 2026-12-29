@@ -18,6 +18,7 @@ const (
 	MethodSectors        = "vNewwe"
 	MethodCongress       = "K5Y6Xb"
 	MethodTranscript     = "Iaiw6c"
+	MethodSummary        = "Ax3cwd"
 )
 
 func QuoteRequest(tuple []any) RPCRequest {
@@ -101,4 +102,10 @@ func CongressRequest(tuple []any) RPCRequest {
 // the parameters the Google Finance earnings tab sends.
 func TranscriptRequest(tuple []any) RPCRequest {
 	return RPCRequest{ID: MethodTranscript, Params: []any{tuple, nil, nil, nil, nil, 1}}
+}
+
+// SummaryRequest asks for the AI-generated outlook that the Google Finance
+// quote page shows as "Perspectives from across the web".
+func SummaryRequest(tuple []any) RPCRequest {
+	return RPCRequest{ID: MethodSummary, Params: []any{tuple}}
 }

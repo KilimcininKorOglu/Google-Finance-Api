@@ -70,3 +70,22 @@ func (h *handlers) getTranscript(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, transcript)
 }
+
+func (h *handlers) getSummary(w http.ResponseWriter, r *http.Request) {
+	raw, ok := h.fetchTickerPayload(w, r, gfrpc.SummaryRequest, "summary")
+	if !ok {
+		return
+	}
+
+	summary, err := decode.Summary(raw)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	if summary == nil {
+		writeError(w, http.StatusNotFound, "no summary data")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, summary)
+}
