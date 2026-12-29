@@ -10,7 +10,7 @@ const (
 	MethodAnalyst        = "o6pODe"
 	MethodRelated        = "SICF5d"
 	MethodStockContext   = "mKsvE"
-	MethodMarketIndices  = "Xhdx2e"
+	MethodMarketIndices  = "hgueg"
 	MethodMarketMovers   = "NATg1"
 	MethodTrending       = "lvVhof"
 	MethodEarnings       = "RmdyKd"
@@ -58,7 +58,7 @@ func StockContextRequest(symbol string) RPCRequest {
 }
 
 func MarketIndicesRequest() RPCRequest {
-	return RPCRequest{ID: MethodMarketIndices, Params: []any{nil, 1}}
+	return RPCRequest{ID: MethodMarketIndices, Params: []any{1}}
 }
 
 // MarketMoversRequest asks for the first count items of one mover list
