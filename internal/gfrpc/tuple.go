@@ -34,10 +34,6 @@ func TickerTuple(ticker string) []any {
 	return []any{nil, []string{parts[0], parts[1]}}
 }
 
-func IsCrypto(ticker string) bool {
-	return strings.Contains(ticker, "-") && !strings.Contains(ticker, ":")
-}
-
 // TickerSymbol returns the base symbol of a ticker, dropping the exchange or
 // quote-currency suffix (e.g. "AAPL:NASDAQ" -> "AAPL", "BTC-USD" -> "BTC").
 func TickerSymbol(ticker string) string {

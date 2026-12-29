@@ -154,9 +154,8 @@ func (h *handlers) getNews(w http.ResponseWriter, r *http.Request) {
 	}
 
 	tuple := gfrpc.TickerTuple(ticker)
-	isCrypto := gfrpc.IsCrypto(ticker)
 	results, err := h.client.FetchTicker(r.Context(), ticker, []gfrpc.RPCRequest{
-		gfrpc.NewsRequest(isCrypto, tuple),
+		gfrpc.NewsRequest(tuple),
 	})
 	if err != nil {
 		writeError(w, http.StatusBadGateway, err.Error())
@@ -382,13 +381,11 @@ func (h *handlers) getFull(w http.ResponseWriter, r *http.Request) {
 	}
 
 	tuple := gfrpc.TickerTuple(ticker)
-	isCrypto := gfrpc.IsCrypto(ticker)
-
 	results, err := h.client.FetchTicker(r.Context(), ticker, []gfrpc.RPCRequest{
 		gfrpc.QuoteRequest(tuple),
 		gfrpc.CompanyRequest(tuple),
 		gfrpc.ChartRequest(tuple, mode),
-		gfrpc.NewsRequest(isCrypto, tuple),
+		gfrpc.NewsRequest(tuple),
 	})
 	if err != nil {
 		writeError(w, http.StatusBadGateway, err.Error())

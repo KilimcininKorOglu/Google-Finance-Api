@@ -6,7 +6,7 @@ const (
 	MethodClassification = "uwlMvd"
 	MethodFinancials     = "Pr8h2e"
 	MethodChart          = "c2u4wc"
-	MethodNews           = "nBEQBc"
+	MethodNews           = "kA4MVd"
 	MethodAnalyst        = "o6pODe"
 	MethodRelated        = "SICF5d"
 	MethodStockContext   = "mKsvE"
@@ -33,12 +33,10 @@ func ChartRequest(tuple []any, mode int) RPCRequest {
 	return RPCRequest{ID: MethodChart, Params: []any{[]any{tuple}, mode}}
 }
 
-func NewsRequest(isCrypto bool, tuple []any) RPCRequest {
-	newsType := 5
-	if isCrypto {
-		newsType = 6
-	}
-	return RPCRequest{ID: MethodNews, Params: []any{newsType, 3, []any{tuple}}}
+// NewsRequest asks for the news of one ticker, with the parameters the Google
+// Finance quote page sends for every asset type (list 5, 12 stories).
+func NewsRequest(tuple []any) RPCRequest {
+	return RPCRequest{ID: MethodNews, Params: []any{5, 12, []any{tuple}}}
 }
 
 func RelatedRequest(tuple []any) RPCRequest {

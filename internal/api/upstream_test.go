@@ -113,14 +113,27 @@ func paramsEqual(params []any, want string) bool {
 	return err == nil && string(got) == want
 }
 
+// newTickerRequest builds a GET request whose {ticker} path value is set, as
+// ServeMux does for a /v1/<data>/{ticker} route.
+func newTickerRequest(target, ticker string) *http.Request {
+	r := httptest.NewRequest(http.MethodGet, target, nil)
+	r.SetPathValue("ticker", ticker)
+	return r
+}
+
 func getJSON(t *testing.T, handler http.HandlerFunc, target string, out any) {
 	t.Helper()
+	getJSONRequest(t, handler, httptest.NewRequest(http.MethodGet, target, nil), out)
+}
+
+func getJSONRequest(t *testing.T, handler http.HandlerFunc, r *http.Request, out any) {
+	t.Helper()
 	w := httptest.NewRecorder()
-	handler(w, httptest.NewRequest(http.MethodGet, target, nil))
+	handler(w, r)
 	if w.Code != http.StatusOK {
-		t.Fatalf("%s: status %d, body %s", target, w.Code, w.Body.String())
+		t.Fatalf("%s: status %d, body %s", r.URL, w.Code, w.Body.String())
 	}
 	if err := json.Unmarshal(w.Body.Bytes(), out); err != nil {
-		t.Fatalf("%s: decode %q: %v", target, w.Body.String(), err)
+		t.Fatalf("%s: decode %q: %v", r.URL, w.Body.String(), err)
 	}
 }
