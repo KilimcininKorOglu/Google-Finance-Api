@@ -16,6 +16,7 @@ const (
 	MethodEarnings       = "RmdyKd"
 	MethodTopHeadline    = "kA4MVd"
 	MethodSectors        = "vNewwe"
+	MethodCongress       = "K5Y6Xb"
 )
 
 func QuoteRequest(tuple []any) RPCRequest {
@@ -87,4 +88,10 @@ func TopHeadlineRequest() RPCRequest {
 // Google Finance sidebar sends.
 func SectorsRequest() RPCRequest {
 	return RPCRequest{ID: MethodSectors, Params: []any{nil, []any{nil, 1}, nil, nil, 1}}
+}
+
+// CongressRequest asks for the trades that members of the US Congress
+// disclosed for one ticker, as the Google Finance quote page does.
+func CongressRequest(tuple []any) RPCRequest {
+	return RPCRequest{ID: MethodCongress, Params: []any{tuple}}
 }

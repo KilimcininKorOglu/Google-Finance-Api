@@ -164,6 +164,17 @@ func apiEndpoints(h *handlers, version string) []apiEndpoint {
 			Handler:     h.getContext,
 		},
 		{
+			Path: "/v1/congress/{ticker}", Group: "Ticker", Name: "Congress",
+			Title:       "Get congressional trades",
+			Desc:        "Latest stock trades that members of the US Congress disclosed for the ticker (up to 10)",
+			Example:     "/v1/congress/GOOGL:NASDAQ",
+			OperationID: "getCongress",
+			Params:      []obj{tickerParam},
+			Response:    jsonResponse("Congressional trades", arrayOf(schemaRef("CongressTrade"))),
+			Errors:      tickerErrors,
+			Handler:     h.getCongress,
+		},
+		{
 			Path: "/v1/full/{ticker}", Group: "Ticker", Name: "Full",
 			Title:       "Get full data",
 			Desc:        "Combined quote, company, chart, and news in a single batched request",

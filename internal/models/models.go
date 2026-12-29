@@ -125,6 +125,19 @@ type ClassificationLabel struct {
 	Description string `json:"description,omitempty"`
 }
 
+// CongressTrade is one stock trade that a member of the US Congress disclosed.
+type CongressTrade struct {
+	Member          string `json:"member"`
+	Chamber         string `json:"chamber,omitempty"`
+	Party           string `json:"party,omitempty"`
+	District        string `json:"district,omitempty"`
+	Type            string `json:"type"`
+	Amount          string `json:"amount,omitempty"`
+	Owner           string `json:"owner,omitempty"`
+	TransactionDate string `json:"transactionDate,omitempty"`
+	DisclosureDate  string `json:"disclosureDate,omitempty"`
+}
+
 type CrossListing struct {
 	Ticker        string  `json:"ticker"`
 	Exchange      string  `json:"exchange,omitempty"`

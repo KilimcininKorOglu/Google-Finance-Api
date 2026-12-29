@@ -1,0 +1,81 @@
+package api
+
+import (
+	"net/http"
+	"strings"
+	"testing"
+
+	"github.com/kilimcininkoroglu/google-finance-api/internal/models"
+)
+
+// Every ticker endpoint validates the {ticker} path value before it calls
+// Google (AGENTS.md rule 10): a missing, bare, oversized or injected value
+// gets 400, and no request reaches Google.
+func TestResearchEndpointsRejectBadTickers(t *testing.T) {
+	h, fake := useCountingGoogle(t, nil)
+	endpoints := map[string]http.HandlerFunc{
+		"congress": h.getCongress,
+	}
+	bad := []string{
+		"",
+		"AAPL",
+		strings.Repeat("A", 21) + ":NASDAQ",
+		"GOOGL:" + strings.Repeat("N", 21),
+		"GOOGL:NASDAQ<script>",
+		"../../etc:passwd",
+		"GOOGL:NASDAQ:EXTRA",
+		"BTC-USD-EUR",
+	}
+	for name, handler := range endpoints {
+		for _, ticker := range bad {
+			w := serve(handler, newTickerRequest("/v1/"+name+"/x", ticker))
+			if w.Code != http.StatusBadRequest {
+				t.Errorf("%s %q: status %d, want 400", name, ticker, w.Code)
+			}
+		}
+	}
+	if fake.calls != 0 {
+		t.Errorf("%d requests reached Google, want 0", fake.calls)
+	}
+}
+
+// The Google Finance quote page loads congressional trades with K5Y6Xb
+// [tuple]. data[1] lists the trades; data[0] (annual holdings) and data[4]
+// (SEC insider filings) are other datasets and must not appear as trades.
+// The names in the fixture are made up.
+func TestCongressReturnsDisclosedTrades(t *testing.T) {
+	h := useFakeGoogle(t, map[string]answerFunc{
+		"K5Y6Xb": func(p []any) string {
+			if paramsEqual(p, `[[null,["GOOGL","NASDAQ"]]]`) {
+				return "k5y6xb-congress.json"
+			}
+			return ""
+		},
+	})
+
+	var got []models.CongressTrade
+	getJSONRequest(t, h.getCongress, newTickerRequest("/v1/congress/GOOGL:NASDAQ", "GOOGL:NASDAQ"), &got)
+	want := []models.CongressTrade{
+		{Member: "Jane Example", Chamber: "House", Party: "democrat", District: "NY-6", Type: "Buy",
+			Amount: "$1,001 - $15,000", Owner: "joint", TransactionDate: "2026-11-20", DisclosureDate: "2026-12-16"},
+		{Member: "John Sample", Chamber: "Senate", Party: "republican", District: "TX", Type: "Sell",
+			Amount: "$15,001 - $50,000", Owner: "undisclosed", TransactionDate: "2026-11-05", DisclosureDate: "2026-11-28"},
+	}
+	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+		t.Errorf("trades %+v, want %+v", got, want)
+	}
+}
+
+// Google answers K5Y6Xb with [] for an asset that has no congressional
+// trades (recorded for BTC-USD). That is no data, not a decode failure.
+func TestCongressWithoutTradesReturnsNone(t *testing.T) {
+	h := useFakeGoogle(t, map[string]answerFunc{
+		"K5Y6Xb": func([]any) string { return "empty-list.json" },
+	})
+
+	var got []models.CongressTrade
+	getJSONRequest(t, h.getCongress, newTickerRequest("/v1/congress/BTC-USD", "BTC-USD"), &got)
+	if len(got) != 0 {
+		t.Errorf("trades %+v, want none", got)
+	}
+}
