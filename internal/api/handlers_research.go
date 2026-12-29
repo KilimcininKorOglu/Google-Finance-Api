@@ -51,3 +51,22 @@ func (h *handlers) getCongress(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, trades)
 }
+
+func (h *handlers) getTranscript(w http.ResponseWriter, r *http.Request) {
+	raw, ok := h.fetchTickerPayload(w, r, gfrpc.TranscriptRequest, "transcript")
+	if !ok {
+		return
+	}
+
+	transcript, err := decode.Transcript(raw)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	if transcript == nil {
+		writeError(w, http.StatusNotFound, "no transcript data")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, transcript)
+}

@@ -225,6 +225,21 @@ func openAPISchemas() obj {
 			prop("changePercent", "number"),
 			prop("currency", "string"),
 		)},
+		{"Transcript", schemaObject(
+			prop("ticker", "string"),
+			prop("exchange", "string"),
+			prop("year", "integer"),
+			prop("quarter", "integer"),
+			propArray("segments", "TranscriptSegment"),
+		)},
+		{"TranscriptSegment", schemaObject(
+			prop("start", "number"),
+			prop("end", "number"),
+			prop("speaker", "string"),
+			prop("role", "string"),
+			prop("company", "string"),
+			prop("text", "string"),
+		)},
 		{"CongressTrade", schemaObject(
 			prop("member", "string"),
 			prop("chamber", "string"),

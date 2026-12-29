@@ -14,7 +14,8 @@ import (
 func TestResearchEndpointsRejectBadTickers(t *testing.T) {
 	h, fake := useCountingGoogle(t, nil)
 	endpoints := map[string]http.HandlerFunc{
-		"congress": h.getCongress,
+		"congress":   h.getCongress,
+		"transcript": h.getTranscript,
 	}
 	bad := []string{
 		"",
@@ -77,5 +78,42 @@ func TestCongressWithoutTradesReturnsNone(t *testing.T) {
 	getJSONRequest(t, h.getCongress, newTickerRequest("/v1/congress/BTC-USD", "BTC-USD"), &got)
 	if len(got) != 0 {
 		t.Errorf("trades %+v, want none", got)
+	}
+}
+
+// The Google Finance earnings tab loads the latest call with Iaiw6c
+// [tuple, null, null, null, null, 1]; each segment is [start, end, text,
+// index, speaker, role, company]. The speaker name in the fixture is made up.
+func TestTranscriptReturnsTimedSegments(t *testing.T) {
+	h := useFakeGoogle(t, map[string]answerFunc{
+		"Iaiw6c": func(p []any) string {
+			if paramsEqual(p, `[[null,["GOOGL","NASDAQ"]],null,null,null,null,1]`) {
+				return "iaiw6c-transcript.json"
+			}
+			return ""
+		},
+	})
+
+	var got models.Transcript
+	getJSONRequest(t, h.getTranscript, newTickerRequest("/v1/transcript/GOOGL:NASDAQ", "GOOGL:NASDAQ"), &got)
+	want := models.TranscriptSegment{Start: 31.76, End: 58.08, Speaker: "Alex Example", Role: "Head of Investor Relations",
+		Company: "Alphabet", Text: "Thank you. Good afternoon, everyone, and welcome to the earnings conference call."}
+	if got.Ticker != "GOOGL" || got.Exchange != "NASDAQ" || got.Year != 2026 || got.Quarter != 3 ||
+		len(got.Segments) != 2 || got.Segments[0].Speaker != "Operator" || got.Segments[1] != want {
+		t.Errorf("transcript %+v, want GOOGL:NASDAQ 2026 Q3 with the Operator and %+v", got, want)
+	}
+}
+
+// Google has two answers for "no transcript": a header with an empty segment
+// list (recorded for THYAO:IST) and [] (recorded for BTC-USD). Both are 404.
+func TestTranscriptWithoutSegmentsIsNotFound(t *testing.T) {
+	for ticker, fixture := range map[string]string{"THYAO:IST": "iaiw6c-no-segments.json", "BTC-USD": "empty-list.json"} {
+		h := useFakeGoogle(t, map[string]answerFunc{
+			"Iaiw6c": func([]any) string { return fixture },
+		})
+		w := serve(h.getTranscript, newTickerRequest("/v1/transcript/"+ticker, ticker))
+		if w.Code != http.StatusNotFound {
+			t.Errorf("%s: status %d, body %s, want 404", ticker, w.Code, w.Body.String())
+		}
 	}
 }

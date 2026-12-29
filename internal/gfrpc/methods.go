@@ -17,6 +17,7 @@ const (
 	MethodTopHeadline    = "kA4MVd"
 	MethodSectors        = "vNewwe"
 	MethodCongress       = "K5Y6Xb"
+	MethodTranscript     = "Iaiw6c"
 )
 
 func QuoteRequest(tuple []any) RPCRequest {
@@ -94,4 +95,10 @@ func SectorsRequest() RPCRequest {
 // disclosed for one ticker, as the Google Finance quote page does.
 func CongressRequest(tuple []any) RPCRequest {
 	return RPCRequest{ID: MethodCongress, Params: []any{tuple}}
+}
+
+// TranscriptRequest asks for the transcript of the latest earnings call, with
+// the parameters the Google Finance earnings tab sends.
+func TranscriptRequest(tuple []any) RPCRequest {
+	return RPCRequest{ID: MethodTranscript, Params: []any{tuple, nil, nil, nil, nil, 1}}
 }

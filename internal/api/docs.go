@@ -175,6 +175,17 @@ func apiEndpoints(h *handlers, version string) []apiEndpoint {
 			Handler:     h.getCongress,
 		},
 		{
+			Path: "/v1/transcript/{ticker}", Group: "Ticker", Name: "Transcript",
+			Title:       "Get earnings call transcript",
+			Desc:        "Timed transcript of the latest earnings call, with speaker, role, and company per passage",
+			Example:     "/v1/transcript/GOOGL:NASDAQ",
+			OperationID: "getTranscript",
+			Params:      []obj{tickerParam},
+			Response:    jsonResponse("Earnings call transcript", schemaRef("Transcript")),
+			Errors:      tickerErrors,
+			Handler:     h.getTranscript,
+		},
+		{
 			Path: "/v1/full/{ticker}", Group: "Ticker", Name: "Full",
 			Title:       "Get full data",
 			Desc:        "Combined quote, company, chart, and news in a single batched request",

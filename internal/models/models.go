@@ -125,6 +125,26 @@ type ClassificationLabel struct {
 	Description string `json:"description,omitempty"`
 }
 
+// Transcript is the transcript of the latest earnings call of a ticker.
+type Transcript struct {
+	Ticker   string              `json:"ticker"`
+	Exchange string              `json:"exchange,omitempty"`
+	Year     int                 `json:"year"`
+	Quarter  int                 `json:"quarter"`
+	Segments []TranscriptSegment `json:"segments"`
+}
+
+// TranscriptSegment is one passage of an earnings call. Start and End are
+// seconds from the start of the call.
+type TranscriptSegment struct {
+	Start   float64 `json:"start"`
+	End     float64 `json:"end"`
+	Speaker string  `json:"speaker,omitempty"`
+	Role    string  `json:"role,omitempty"`
+	Company string  `json:"company,omitempty"`
+	Text    string  `json:"text"`
+}
+
 // CongressTrade is one stock trade that a member of the US Congress disclosed.
 type CongressTrade struct {
 	Member          string `json:"member"`
