@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.2.1] - 2026-12-31
 
 ### Added
 - Dark theme for the landing page: it follows the device setting, and a button in the header changes it and remembers the choice in a cookie
