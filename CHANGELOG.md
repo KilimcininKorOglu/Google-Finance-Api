@@ -11,6 +11,9 @@
 ### Removed
 - The "NEW!" label next to the logo and the version and license line in the footer; the version stays in "By the numbers" and the license moved to "About this API"
 
+### Fixed
+- On small screens a menu link of the landing page left the menu open and hid the section title under the sticky header
+
 ## [1.2.0] - 2026-12-29
 
 ### Added

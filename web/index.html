@@ -442,6 +442,7 @@
     }
 
     @media (max-width: 960px) {
+      html { scroll-padding-top: 60px; } /* a linked section stops below the sticky header */
       .site-header { position: sticky; top: 0; z-index: 10; height: 52px; padding: 0 12px; }
       .logo { font-size: 24px; line-height: 28px; }
       .slogan, .best-viewed, .top-menu { display: none; }
@@ -784,6 +785,11 @@
         root.dataset.theme = isDark ? 'light' : 'dark';
         document.cookie = 'theme=' + root.dataset.theme + '; Path=/; Max-Age=31536000; SameSite=Lax' +
           (location.protocol === 'https:' ? '; Secure' : '');
+      });
+
+      const mobileMenu = document.querySelector('.mobile-menu');
+      mobileMenu.addEventListener('click', function (e) {
+        if (e.target.closest('a')) mobileMenu.open = false;
       });
 
       // Explorer
