@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Dark theme for the landing page: it follows the device setting, and a button in the header changes it and remembers the choice in a cookie
+
+### Changed
+- The live price ticker of the landing page is visible on small screens too, and it keeps moving when the device asks for reduced motion
+
+### Removed
+- The "NEW!" label next to the logo and the version and license line in the footer; the version stays in "By the numbers" and the license moved to "About this API"
+
 ## [1.2.0] - 2026-12-29
 
 ### Added

@@ -44,54 +44,68 @@
     }
   }
   </script>
+  <script>
+    // Apply the saved theme before the first paint, so the page never flashes in the other theme.
+    (function () {
+      const saved = document.cookie.match(/(?:^|; )theme=(light|dark)(?:;|$)/);
+      if (saved) document.documentElement.dataset.theme = saved[1];
+    })();
+  </script>
   <style>
     :root {
       --font-body: Verdana, Tahoma, "DejaVu Sans", sans-serif;
       --font-display: Georgia, "Times New Roman", Times, serif;
       --font-mono: "Courier New", Courier, monospace;
 
-      --color-bg: #EAEAEA;
-      --color-on-bg: #111111;
-      --color-on-bg-muted: #555555;
-      --color-link: #0000CC;
-      --color-link-visited: #551A8B;
-      --color-link-hover: #990000;
-      --color-error: #CC0000;
-      --color-danger: #990000;
+      /* Follow the device until the visitor chooses. Each pair is light-dark(light theme, dark theme). */
+      color-scheme: light dark;
 
-      --color-primary: #0000CC;
+      --color-bg: light-dark(#EAEAEA, #161616);
+      --color-on-bg: light-dark(#111111, #E8E8E8);
+      --color-on-bg-muted: light-dark(#555555, #B0B0B0);
+      --color-link: light-dark(#0000CC, #A3BBFF);
+      --color-link-visited: light-dark(#551A8B, #D6B3F5);
+      --color-link-hover: light-dark(#990000, #FFA8A8);
+
+      --color-primary: light-dark(#0000CC, #2B3FC4);
       --color-on-primary: #FFFFFF;
-      --color-action: #FFCC00;
-      --color-action-hover: #FFD633;
+      --color-primary-text: light-dark(#0000CC, #A3BBFF);
+      --color-action: light-dark(#FFCC00, #E6B800);
+      --color-action-hover: light-dark(#FFD633, #FFCC00);
       --color-on-action: #000000;
-      --color-hot: #FF6600;
+      --color-danger-on-action: #990000;
+      --color-hot: light-dark(#FF6600, #F06000);
       --color-on-hot: #000000;
 
-      --color-surface: #FFFFFF;
-      --color-surface-low: #F5F5DC;
-      --color-surface-high: #D4D0C8;
-      --color-on-surface: #111111;
-      --color-on-surface-muted: #444444;
-      --color-outline: #666666;
-      --color-outline-variant: #999999;
+      --color-surface: light-dark(#FFFFFF, #242424);
+      --color-surface-low: light-dark(#F5F5DC, #302E22);
+      --color-surface-high: light-dark(#D4D0C8, #45423C);
+      --color-on-surface: light-dark(#111111, #E8E8E8);
+      --color-on-surface-muted: light-dark(#444444, #C0C0C0);
+      --color-outline: light-dark(#666666, #909090);
+      --color-outline-variant: light-dark(#999999, #666666);
 
-      --color-bevel-light: #FFFFFF;
-      --color-bevel-mid: #A09C94;
-      --color-bevel-dark: #666666;
+      --color-bevel-light: light-dark(#FFFFFF, #7C776D);
+      --color-bevel-mid: light-dark(#A09C94, #2A2824);
+      --color-bevel-dark: light-dark(#666666, #111111);
       --bevel-raised: inset 1px 1px 0 var(--color-bevel-light), inset -1px -1px 0 var(--color-bevel-mid);
       --bevel-pressed: inset 1px 1px 0 var(--color-bevel-dark), inset -1px -1px 0 var(--color-bevel-light);
 
-      /* Price direction and JSON highlighting; each reaches 4.5:1 on white and beige. */
-      --color-up: #006E00;
-      --color-down: #CC0000;
-      --color-json-string: #006E00;
-      --color-json-number: #7F0000;
-      --color-json-bool: #8A008A;
+      /* Price direction and JSON highlighting; each reaches 4.5:1 on the surfaces of both themes. */
+      --color-up: light-dark(#006E00, #7FD67F);
+      --color-down: light-dark(#CC0000, #FF9090);
+      --color-json-string: light-dark(#006E00, #7FD67F);
+      --color-json-number: light-dark(#7F0000, #FF9C9C);
+      --color-json-bool: light-dark(#8A008A, #E5A3E5);
+
+      --color-focus: var(--color-on-bg);
 
       --radius: 0;
       --content-width: 1024px;
       --line-height: 1.45;
     }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
 
     *,
     *::before,
@@ -113,7 +127,12 @@
     a { color: var(--color-link); text-decoration: underline; }
     a:visited { color: var(--color-link-visited); }
     a:hover { color: var(--color-link-hover); }
-    :focus-visible { outline: 2px dotted var(--color-on-bg); outline-offset: 1px; }
+    :focus-visible { outline: 2px dotted var(--color-focus); outline-offset: 1px; }
+
+    /* Plain links and the focus outline on a filled area */
+    .on-blue { --color-focus: var(--color-on-primary); }
+    .on-yellow, .on-orange { --color-focus: var(--color-on-action); }
+    :is(.on-blue, .on-yellow, .on-orange) a:not(.btn) { color: inherit; }
 
     h1, h2, h3, p, ul, pre { margin: 0; }
 
@@ -141,24 +160,15 @@
       background: var(--color-surface-high);
     }
 
-    .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-
     .logo {
-      color: var(--color-primary);
+      color: var(--color-primary-text);
       font: 700 40px/44px var(--font-display);
+      white-space: nowrap;
     }
 
-    .label-new {
-      padding: 1px 6px;
-      border: 1px solid var(--color-outline);
-      background: var(--color-hot);
-      color: var(--color-on-hot);
-      font: 700 12px var(--font-mono);
-    }
+    .slogan { margin-top: 4px; font-size: 12px; }
 
-    .slogan { flex-basis: 100%; font-size: 12px; }
-
-    .header-side { display: flex; align-items: center; gap: 10px; }
+    .header-side { display: flex; flex: none; align-items: center; gap: 10px; }
 
     .best-viewed {
       padding: 2px 6px;
@@ -185,13 +195,15 @@
       cursor: pointer;
     }
     .btn:visited { color: var(--color-on-surface); }
-    .btn:hover { color: var(--color-primary); }
+    .btn:hover { color: var(--color-primary-text); }
     .btn:active, .btn[aria-pressed="true"] { box-shadow: var(--bevel-pressed); }
     .btn[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
     .btn[disabled] { opacity: 0.6; cursor: wait; }
     .btn-primary, .btn-primary:visited { background: var(--color-action); color: var(--color-on-action); }
     .btn-primary:hover { background: var(--color-action-hover); color: var(--color-on-action); }
     .btn-white, .btn-white:visited { background: var(--color-surface); color: var(--color-on-surface); }
+    .btn-icon { width: 28px; height: 28px; padding: 0; }
+    .btn-icon svg { display: block; width: 16px; height: 16px; }
 
     /* --- Small-screen menu --- */
     .mobile-menu { display: none; position: relative; }
@@ -220,15 +232,14 @@
       font: 700 12px/28px var(--font-mono);
       white-space: nowrap;
     }
-    .ticker-track { display: inline-block; padding-left: 12px; }
-    .ticker-track.is-running { padding-left: 0; animation: ticker-scroll 28s linear infinite; }
-    .ticker:hover .ticker-track, .ticker:focus .ticker-track { animation-play-state: paused; }
+    .ticker:focus-visible { outline-offset: -3px; }
+    /* The track holds its items twice, so the loop has no gap. A copy is never narrower than the band. */
+    .ticker-track { display: flex; width: max-content; animation: ticker-scroll 28s linear infinite; }
+    .ticker-track > * { flex: none; min-width: var(--content-width); }
+    .ticker:is(:hover, :focus-within) .ticker-track { animation-play-state: paused; }
     .ticker-sep { padding: 0 12px; }
 
-    @keyframes ticker-scroll {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
+    @keyframes ticker-scroll { to { transform: translateX(-50%); } }
 
     /* --- Top menu --- */
     .top-menu ul {
@@ -280,13 +291,13 @@
       background: var(--color-surface-high);
       font: 700 13px/18px var(--font-body);
     }
-    .card-head.is-blue { background: var(--color-primary); color: var(--color-on-primary); }
+    .card-head.on-blue { background: var(--color-primary); color: var(--color-on-primary); }
     .card-body { padding: 8px; }
     .card-body p + p { margin-top: 8px; }
 
     .stats { padding: 0; list-style: none; font: 700 12px/1.7 var(--font-mono); }
     .stats li::before { content: "\2022  "; }
-    .stats .num { color: var(--color-primary); }
+    .stats .num { color: var(--color-primary-text); }
 
     .link-list { padding: 0; list-style: none; }
     .link-list li + li { margin-top: 4px; }
@@ -316,6 +327,9 @@
 
     .segmented { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
     .segmented .btn { margin: 0 -1px -1px 0; font: 700 12px var(--font-mono); }
+    /* Adjacent buttons leave no room outside, so the outline sits inside the button. */
+    .segmented .btn:focus-visible { --color-focus: var(--color-on-surface); outline-offset: -5px; }
+    .segmented .btn[aria-pressed="true"]:focus-visible { --color-focus: var(--color-on-primary); }
 
     .explorer-form {
       display: grid;
@@ -339,7 +353,7 @@
     }
 
     .explorer-status { margin-top: 8px; font: 700 12px var(--font-mono); text-align: left; }
-    .explorer-status.is-error { color: var(--color-danger); }
+    .explorer-status.is-error { color: var(--color-danger-on-action); }
 
     .explorer-output {
       max-height: 360px;
@@ -355,7 +369,7 @@
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
-    .explorer-output .key { color: var(--color-primary); }
+    .explorer-output .key { color: var(--color-primary-text); }
     .explorer-output .str { color: var(--color-json-string); }
     .explorer-output .num { color: var(--color-json-number); }
     .explorer-output .bool { color: var(--color-json-bool); }
@@ -373,7 +387,7 @@
     }
     .board td { padding: 4px 8px; border-top: 1px solid var(--color-outline-variant); vertical-align: top; }
     .board tbody tr:nth-child(even) { background: var(--color-surface-low); }
-    .board .method { color: var(--color-primary); font: 700 12px var(--font-mono); }
+    .board .method { color: var(--color-primary-text); font: 700 12px var(--font-mono); }
     .board .ep-path { font: 700 12px var(--font-mono); white-space: nowrap; }
 
     .tag {
@@ -422,21 +436,20 @@
     }
     .footer-menu { display: flex; flex-wrap: wrap; justify-content: center; padding: 0; list-style: none; }
     .footer-menu li + li::before { content: "|"; padding: 0 8px; color: var(--color-on-bg-muted); }
-    .footer-meta { color: var(--color-on-surface-muted); font-size: 11px; }
-    .footer-meta span + span { margin-left: 12px; }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
+      :not(.ticker-track), ::before, ::after { animation: none !important; transition: none !important; }
     }
 
     @media (max-width: 960px) {
       .site-header { position: sticky; top: 0; z-index: 10; height: 52px; padding: 0 12px; }
       .logo { font-size: 24px; line-height: 28px; }
-      .slogan, .label-new, .best-viewed, .ticker, .top-menu { display: none; }
+      .slogan, .best-viewed, .top-menu { display: none; }
       .mobile-menu { display: block; }
       .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "right" "left"; }
       .col-left, .col-right { border: 0; border-top: 1px solid var(--color-outline); }
       .btn { min-height: 44px; }
+      .btn-icon { width: 44px; }
       input[type="text"] { min-height: 44px; font-size: 16px; }
       .link-list a, .footer-menu a { display: inline-flex; align-items: center; min-height: 44px; }
     }
@@ -448,6 +461,9 @@
     @media (max-width: 640px) {
       body { padding: 0; }
       .portal { border: 0; }
+      .site-header { gap: 6px; padding: 0 8px; }
+      .logo { font-size: clamp(16px, 6.2vw, 24px); }
+      .header-side { gap: 6px; }
       .header-side .btn-primary { display: none; }
       .footer-menu { gap: 6px; }
       .footer-menu li + li::before { content: none; }
@@ -475,16 +491,20 @@
   <div class="portal">
 
     <header class="site-header">
-      <div class="brand">
+      <div>
         <h1 class="logo">Google Finance API<span class="sr-only"> — Free Real-Time Market Data REST API</span></h1>
-        <span class="label-new">NEW!</span>
         <p class="slogan">Live market data over plain HTTP. No API key, no sign-up, no modem squeal.</p>
       </div>
       <div class="header-side">
         <span class="best-viewed">Best viewed at 800x600</span>
+        <button class="btn btn-icon" id="theme-button" type="button" aria-label="Change between light and dark theme">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>
+        </button>
         <a class="btn btn-primary" href="#explorer">Try an endpoint</a>
         <details class="mobile-menu">
-          <summary class="btn">Menu</summary>
+          <summary class="btn btn-icon" aria-label="Menu">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3h14M1 8h14M1 13h14" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </summary>
           <ul>
             <li><a href="#explorer">Explorer</a></li>
             <li><a href="#live">Live prices</a></li>
@@ -496,8 +516,11 @@
       </div>
     </header>
 
-    <div class="ticker" tabindex="0" aria-label="Live price ticker. It stops while the pointer or the keyboard focus is on it.">
-      <div class="ticker-track" id="ticker-track">Waiting for the first prices from the live feed...</div>
+    <div class="ticker on-blue" tabindex="0" role="group" aria-label="Live price ticker">
+      <div class="ticker-track" id="ticker-track">
+        <div>Waiting for the first prices from the live feed...</div>
+        <div aria-hidden="true" inert>Waiting for the first prices from the live feed...</div>
+      </div>
     </div>
 
     <nav class="top-menu" aria-label="Sections">
@@ -513,7 +536,7 @@
     <div class="layout">
 
       <main class="col-main" id="main">
-        <section id="explorer" class="action-box" aria-labelledby="explorer-title">
+        <section id="explorer" class="action-box on-yellow" aria-labelledby="explorer-title">
           <h2 class="action-title" id="explorer-title">Try an endpoint</h2>
           <p class="action-lead">Pick an example or type any path, then run it. The answer comes straight from this server.</p>
           <div class="segmented" id="explorer-tabs" role="group" aria-label="Example requests">
@@ -541,7 +564,7 @@
           <h2 class="section-title" id="endpoints-title">All 22 endpoints</h2>
           <div class="board-wrap">
             <table class="board">
-              <thead>
+              <thead class="on-blue">
                 <tr>
                   <th class="col-method" scope="col">Method</th>
                   <th scope="col">Path</th>
@@ -580,13 +603,13 @@
 
       <aside class="col-side col-right" aria-label="Live prices and news">
         <section id="live" class="card" aria-labelledby="live-title">
-          <h2 class="card-head is-blue"><span id="live-title">Live prices</span><span class="sse-status" id="sse-status">connecting...</span></h2>
+          <h2 class="card-head on-blue"><span id="live-title">Live prices</span><span class="sse-status" id="sse-status">connecting...</span></h2>
           <ul class="live-list" id="live-grid">
             <li class="live-empty">Waiting for the first update. The feed refreshes every 15 seconds.</li>
           </ul>
         </section>
 
-        <section class="promo" aria-labelledby="promo-title">
+        <section class="promo on-orange" aria-labelledby="promo-title">
           <h2 id="promo-title">NEW! Four fresh endpoints</h2>
           <p>Congress trades, earnings call transcripts, AI summaries and sector indices. Same plain JSON, still no API key.</p>
           <a class="btn btn-white" href="#endpoints">See them in the list</a>
@@ -597,7 +620,7 @@
         <section id="about" class="card" aria-labelledby="about-title">
           <h2 class="card-head" id="about-title">About this API</h2>
           <div class="card-body">
-            <p>Unofficial REST API that wraps Google Finance's internal batchexecute RPC endpoint. No API key, no external dependencies.</p>
+            <p>Unofficial REST API that wraps Google Finance's internal batchexecute RPC endpoint. No API key, no external dependencies, MIT license.</p>
             <p>Covers stocks, ETFs, indices, crypto pairs and forex on NASDAQ, NYSE, IST, KRX, TYO, LSE and more.</p>
           </div>
         </section>
@@ -654,7 +677,6 @@
         </ul>
       </nav>
       <p>Hand-coded in Go with zero dependencies. Refresh as often as you like, nobody is paying per minute.</p>
-      <p class="footer-meta"><span id="footer-version">google-finance-api</span><span>MIT License</span></p>
     </footer>
 
   </div>
@@ -706,8 +728,7 @@
           const f = formatQuote(quotes[t]);
           return '<span>' + esc(quotes[t].ticker + ' ' + f.price + ' ' + f.change) + '</span><span class="ticker-sep" aria-hidden="true">★</span>';
         }).join('');
-        track.innerHTML = items + '<span aria-hidden="true">' + items + '</span>';
-        track.classList.add('is-running');
+        track.innerHTML = '<div>' + items + '</div><div aria-hidden="true" inert>' + items + '</div>';
       }
 
       function render() {
@@ -750,13 +771,19 @@
       connectSSE();
 
       fetch('/healthz').then(function (r) { return r.json(); }).then(function (d) {
-        if (d.version) {
-          document.getElementById('api-version').textContent = d.version;
-          document.getElementById('footer-version').textContent = 'google-finance-api v' + d.version;
-        }
+        if (d.version) document.getElementById('api-version').textContent = d.version;
       }).catch(function (err) {
-        document.getElementById('api-version').textContent = 'unknown';
-        document.getElementById('footer-version').textContent = 'Version check failed: ' + err.message;
+        document.getElementById('api-version').textContent = 'check failed: ' + err.message;
+      });
+
+      // Theme: the choice lives in a cookie of this page; without one the page follows the device.
+      const root = document.documentElement;
+      const systemDark = matchMedia('(prefers-color-scheme: dark)');
+      document.getElementById('theme-button').addEventListener('click', function () {
+        const isDark = root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches;
+        root.dataset.theme = isDark ? 'light' : 'dark';
+        document.cookie = 'theme=' + root.dataset.theme + '; Path=/; Max-Age=31536000; SameSite=Lax' +
+          (location.protocol === 'https:' ? '; Secure' : '');
       });
 
       // Explorer
